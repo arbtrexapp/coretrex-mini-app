@@ -10054,6 +10054,38 @@ $("adminWalletSearchBtn").onclick = async () => {
 `).join("");
 };
 
+  $("adminWalletSearchResults").addEventListener("click", async event => {
+  const button = event.target.closest("[data-maintenance-save]");
+  if (!button) return;
+
+  const index = Number(button.dataset.maintenanceSave);
+  const user = adminWalletSearchRows[index];
+  const rule = document.querySelector(
+    `[data-maintenance-rule="${index}"]`
+  );
+  const message = document.querySelector(
+    `[data-maintenance-message="${index}"]`
+  );
+
+  if (!user || !rule || !message) return;
+
+  button.disabled = true;
+  message.textContent = "Saving...";
+
+  const { error } = await supabaseClient.rpc(
+    "admin_set_user_maintenance_fee",
+    {
+      p_user_id: user.user_id,
+      p_fee_required: rule.value === "true"
+    }
+  );
+
+  button.disabled = false;
+  message.textContent = error
+    ? "Save failed: " + error.message
+    : "User fee rule saved successfully.";
+});
+  
 $("adminWalletSearchResults").addEventListener("click", event => {
   const button = event.target.closest("[data-admin-wallet-select]");
   if (!button) return;
