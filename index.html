@@ -3011,9 +3011,10 @@ Only official Coretrex communication channels should be trusted
     <div class="field">
       <label class="label">USDT TRC20 Wallet Address</label>
       <input
-        id="withdrawWallet"
-        type="text"
-        placeholder="Enter your USDT TRC20 wallet address">
+  id="withdrawWallet"
+  type="text"
+  placeholder="Your linked withdrawal wallet"
+  readonly>
     </div>
 
     <button
@@ -5231,6 +5232,10 @@ async function loadWithdrawalWallet() {
   if (data) {
     network.value = data.network;
     address.value = data.wallet_address;
+    
+    $("withdrawWallet").value = data.wallet_address;
+    $("withdrawWallet").readOnly = true;
+
 
     network.disabled = true;
     address.disabled = true;
