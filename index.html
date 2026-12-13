@@ -10021,22 +10021,37 @@ $("adminWalletSearchBtn").onclick = async () => {
   }
 
   results.innerHTML = adminWalletSearchRows.map((user, index) => `
-    <div class="history-item">
-      <b>${escapeHtml(user.full_name || "Unnamed User")}</b>
-      <div class="muted">${escapeHtml(user.email || "")}</div>
-      <div class="muted" style="margin-top:7px">
-        Network: ${escapeHtml(user.network || "No wallet linked")}
-      </div>
-      <div class="address" style="margin-top:5px;overflow-wrap:anywhere">
-        ${escapeHtml(user.wallet_address || "Not linked")}
-      </div>
-      <button class="btn secondary"
-        data-admin-wallet-select="${index}"
-        style="margin-top:10px">
-        Manage Wallet
-      </button>
+  <div class="history-item">
+    <b>${escapeHtml(user.full_name || "Unnamed User")}</b>
+    <div class="muted">${escapeHtml(user.email || "")}</div>
+    <div class="muted" style="margin-top:7px">
+      Network: ${escapeHtml(user.network || "No wallet linked")}
     </div>
-  `).join("");
+    <div class="address" style="margin-top:5px;overflow-wrap:anywhere">
+      ${escapeHtml(user.wallet_address || "Not linked")}
+    </div>
+
+    <button class="btn secondary"
+      data-admin-wallet-select="${index}"
+      style="margin-top:10px">
+      Manage Wallet
+    </button>
+
+    <div class="field" style="margin-top:12px">
+      <label class="label">Individual Maintenance Fee Rule</label>
+      <select data-maintenance-rule="${index}">
+        <option value="true">Require fee</option>
+        <option value="false">Exempt user</option>
+      </select>
+    </div>
+
+    <button class="btn"
+      data-maintenance-save="${index}">
+      Save User Fee Rule
+    </button>
+    <p class="muted" data-maintenance-message="${index}"></p>
+  </div>
+`).join("");
 };
 
 $("adminWalletSearchResults").addEventListener("click", event => {
