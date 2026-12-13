@@ -5207,6 +5207,101 @@ async function checkAdmin() {
 }
 
 
+async function loadWithdrawalWallet() {
+  if (!currentUser) return null;
+
+  const message = $("linkWalletMessage");
+  const button = $("saveWithdrawalWalletBtn");
+  const network = $("linkWalletNetwork");
+  const address = $("linkWalletAddress");
+
+  message.textContent = "Checking linked wallet...";
+
+  const { data, error } = await supabaseClient
+    .from("withdrawal_wallets")
+    .select("network, wallet_address")
+    .eq("user_id", currentUser.id)
+    .maybeSingle();
+
+  if (error) {
+    message.textContent = "Unable to check wallet: " + error.message;
+    return null;
+  }
+
+  if (data) {
+    network.value = data.network;
+    address.value = data.wallet_address;
+
+    network.disabled = true;
+    address.disabled = true;
+    button.disabled = true;
+    button.textContent = "Wallet Already Linked";
+
+    message.textContent =
+      "Your withdrawal wallet is linked: " +
+      data.network + " — " + data.wallet_address +
+      ". Contact Admin if you need to change it.";
+
+    return data;
+  }
+
+  network.disabled = false;
+  address.disabled = false;
+  button.disabled = false;
+  button.textContent = "Link Withdrawal Wallet";
+  message.textContent = "No withdrawal wallet linked yet.";
+
+  return null;
+}
+
+$("saveWithdrawalWalletBtn").onclick = async () => {
+  if (!currentUser) return;
+
+  const button = $("saveWithdrawalWalletBtn");
+  const message = $("linkWalletMessage");
+  const network = $("linkWalletNetwork").value;
+  const address = $("linkWalletAddress").value.trim();
+
+  if (network === "USDT TRC20" &&
+      !/^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(address)) {
+    message.textContent = "Enter a valid USDT TRC20 address.";
+    return;
+  }
+
+  if (network === "BTC" &&
+      !/^(bc1[a-zA-HJ-NP-Z0-9]{20,60}|[13][a-km-zA-HJ-NP-Z1-9]{25,34})$/.test(address)) {
+    message.textContent = "Enter a valid Bitcoin wallet address.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Linking Wallet...";
+  message.textContent = "";
+
+  const { error } = await supabaseClient
+    .from("withdrawal_wallets")
+    .insert({
+      user_id: currentUser.id,
+      network,
+      wallet_address: address,
+      updated_by: currentUser.id
+    });
+
+  if (error) {
+    message.textContent =
+      error.code === "23505"
+        ? "A wallet is already linked. Contact Admin to change it."
+        : "Unable to link wallet: " + error.message;
+
+    button.disabled = false;
+    button.textContent = "Link Withdrawal Wallet";
+    return;
+  }
+
+  message.textContent = "Withdrawal wallet linked successfully.";
+  await loadWithdrawalWallet();
+};
+
 
 async function openApp() {
 
