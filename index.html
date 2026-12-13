@@ -14353,6 +14353,218 @@ $("copyPromoAddressBtn")?.addEventListener(
 );  
 
   
+/* =========================
+   CORETREX LIVE TRADE MARKET
+========================= */
+
+let tradeMarketAssets = [];
+let tradeMarketPrices = {};
+let tradeFeePercent = 0.5;
+let tradeSide = "buy";
+let tradeMarketTimer = null;
+
+function tradePriceText(value) {
+  return "$" + Number(value).toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 8
+  });
+}
+
+function updateTradeEstimate() {
+  const quantity = Number($("tradeQuantity")?.value || 0);
+  const symbol = $("tradeAsset")?.value;
+  const price = tradeMarketPrices[symbol];
+
+  const gross = quantity > 0 && price
+    ? quantity * price
+    : 0;
+
+  const fee = gross * tradeFeePercent / 100;
+  const total = tradeSide === "buy"
+    ? gross + fee
+    : gross - fee;
+
+  $("tradeEstimatedValue").textContent = money(gross);
+  $("tradeEstimatedFee").textContent = money(fee);
+  $("tradeEstimatedTotal").textContent = money(total);
+}
+
+function updateTradeMarketDisplay() {
+  const symbol = $("tradeAsset")?.value;
+  const asset = tradeMarketAssets.find(a => a.symbol === symbol);
+  const market = tradeMarketPrices[symbol];
+
+  if (!asset || !market) {
+    $("tradeLivePrice").textContent = "Price unavailable";
+    $("tradePriceChange").textContent = "Market data unavailable";
+    return;
+  }
+
+  $("tradeAssetName").textContent = symbol;
+  $("tradeLivePrice").textContent = tradePriceText(market.usd);
+
+  const change = Number(market.usd_24h_change || 0);
+  $("tradePriceChange").textContent =
+    "24-hour change: " + change.toFixed(2) + "%";
+
+  $("tradePriceUpdated").textContent =
+    "Updated: " + new Date().toLocaleTimeString();
+
+  updateTradeEstimate();
+}
+
+async function refreshTradeMarketPrices() {
+  if (!tradeMarketAssets.length) return;
+
+  const ids = tradeMarketAssets
+    .map(asset => asset.coin_id)
+    .filter(Boolean);
+
+  if (!ids.length) {
+    $("tradeMessage").textContent =
+      "Market asset configuration is incomplete.";
+    return;
+  }
+
+  try {
+    const url =
+      "https://api.coingecko.com/api/v3/simple/price" +
+      "?ids=" + encodeURIComponent(ids.join(",")) +
+      "&vs_currencies=usd&include_24hr_change=true";
+
+    const response = await fetch(url);
+
+    if (!response.ok) {
+      throw new Error("Market provider returned " + response.status);
+    }
+
+    const prices = await response.json();
+
+    tradeMarketAssets.forEach(asset => {
+      if (prices[asset.coin_id]?.usd) {
+        tradeMarketPrices[asset.symbol] =
+          prices[asset.coin_id];
+      }
+    });
+
+    updateTradeMarketDisplay();
+
+  } catch (error) {
+    console.error("Trade market error:", error);
+    $("tradeLivePrice").textContent = "Price unavailable";
+    $("tradePriceChange").textContent =
+      "Unable to refresh market data. Please try again.";
+  }
+}
+
+async function loadTradeMarket() {
+  const message = $("tradeMessage");
+  const preview = $("tradePreviewBtn");
+
+  if (!currentUser) {
+    message.textContent = "Please log in to access trading.";
+    preview.disabled = true;
+    return;
+  }
+
+  preview.disabled = true;
+  message.textContent = "Loading trading settings and market data...";
+
+  try {
+    const [settingsResult, assetsResult] = await Promise.all([
+      supabaseClient
+        .from("trade_settings")
+        .select("trading_enabled,trading_fee_percent,min_order_usd,max_order_usd")
+        .eq("id", 1)
+        .maybeSingle(),
+
+      supabaseClient
+        .from("trade_assets")
+        .select("id,symbol,coin_id,is_active")
+        .eq("is_active", true)
+        .order("symbol")
+    ]);
+
+    if (settingsResult.error) throw settingsResult.error;
+    if (assetsResult.error) throw assetsResult.error;
+
+    if (!settingsResult.data) {
+      throw new Error("Trading settings were not found.");
+    }
+
+    tradeFeePercent =
+      Number(settingsResult.data.trading_fee_percent);
+
+    tradeMarketAssets = assetsResult.data || [];
+
+    if (!tradeMarketAssets.length) {
+      throw new Error("No active trading assets were found.");
+    }
+
+    const feeLabel = document.querySelector(
+      "#tradeEstimatedFee"
+    )?.parentElement?.querySelector("span");
+
+    if (feeLabel) {
+      feeLabel.textContent =
+        "Trading fee (" + tradeFeePercent + "%)";
+    }
+
+    await refreshTradeMarketPrices();
+
+    message.textContent = settingsResult.data.trading_enabled
+      ? "Market prices loaded. Trade execution is still locked while final safety checks are completed."
+      : "Trading is currently disabled by the administrator.";
+
+  } catch (error) {
+    console.error("Trade setup error:", error);
+    message.textContent =
+      "Trading setup error: " + error.message;
+  }
+
+  // Keep execution locked until the complete trading flow is tested.
+  preview.disabled = true;
+}
+
+$("tradeAsset")?.addEventListener("change", () => {
+  updateTradeMarketDisplay();
+});
+
+$("tradeQuantity")?.addEventListener("input", updateTradeEstimate);
+
+$("tradeBuyTab")?.addEventListener("click", () => {
+  tradeSide = "buy";
+  $("tradeBuyTab").classList.remove("secondary");
+  $("tradeSellTab").classList.add("secondary");
+  updateTradeEstimate();
+});
+
+$("tradeSellTab")?.addEventListener("click", () => {
+  tradeSide = "sell";
+  $("tradeSellTab").classList.remove("secondary");
+  $("tradeBuyTab").classList.add("secondary");
+  updateTradeEstimate();
+});
+
+// Refresh the market whenever the Trade screen opens.
+const originalCoretrexShowScreen = showScreen;
+
+showScreen = function(id) {
+  originalCoretrexShowScreen(id);
+
+  if (id === "tradeScreen") {
+    loadTradeMarket();
+  }
+};
+
+// Refresh prices every 60 seconds while the page is open.
+tradeMarketTimer = setInterval(() => {
+  if ($("tradeScreen")?.classList.contains("active")) {
+    refreshTradeMarketPrices();
+  }
+}, 60000);
+
+  
 </script>
 <button
   id="liveChatFloatBtn"
