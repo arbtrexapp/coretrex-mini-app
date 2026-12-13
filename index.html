@@ -10257,6 +10257,119 @@ $("adminWalletUpdateBtn").onclick = async () => {
   $("adminWalletEditArea").classList.add("hidden");
 };
 
+  // USER MAINTENANCE FEE PAGE
+
+async function loadMyMaintenanceFee() {
+  const status = $("maintenanceFeeStatus");
+  status.textContent = "Loading your fee information...";
+
+  const { data, error } = await supabaseClient.rpc(
+    "get_my_maintenance_fee_status"
+  );
+
+  if (error) {
+    status.textContent = "Unable to load fee information: " + error.message;
+    return;
+  }
+
+  const money = value =>
+    "$" + Number(value || 0).toLocaleString("en-US", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+
+  $("maintenanceBalance").textContent =
+    money(data.available_balance);
+
+  $("maintenanceRate").textContent =
+    Number(data.percentage) + "%";
+
+  $("maintenanceAmount").textContent =
+    money(data.fee_amount);
+
+  $("maintenanceCompanyWallet").textContent =
+    data.wallet_address || "Payment address unavailable";
+
+  const payment = data.latest_payment;
+
+  $("maintenancePaymentArea").classList.add("hidden");
+  $("maintenancePaymentHistory").classList.add("hidden");
+
+  if (data.approved) {
+    status.textContent = "Your one-time maintenance fee has been approved. No further payment is required.";
+    return;
+  }
+
+  if (!data.fee_required) {
+    status.textContent = "No maintenance fee is currently required for your account.";
+    return;
+  }
+
+  if (payment) {
+    $("maintenancePaymentHistory").classList.remove("hidden");
+    $("maintenanceLatestPayment").textContent =
+      "Latest payment status: " + payment.status.toUpperCase() +
+      (payment.transaction_hash
+        ? " | TXID: " + payment.transaction_hash
+        : "");
+
+    $("maintenanceAdminNote").textContent =
+      payment.admin_note || "";
+
+    if (payment.status === "pending") {
+      status.textContent = "Your payment is awaiting administrator review.";
+      return;
+    }
+  }
+
+  status.textContent = "Payment required: " + money(data.fee_amount);
+  $("maintenancePaymentArea").classList.remove("hidden");
+}
+
+$("copyMaintenanceWalletBtn").onclick = async () => {
+  const address = $("maintenanceCompanyWallet").textContent.trim();
+
+  try {
+    await navigator.clipboard.writeText(address);
+    $("maintenanceSubmitMessage").textContent =
+      "Payment address copied.";
+  } catch (error) {
+    $("maintenanceSubmitMessage").textContent =
+      "Copy unavailable. Please copy the address manually.";
+  }
+};
+
+$("submitMaintenancePaymentBtn").onclick = async () => {
+  const button = $("submitMaintenancePaymentBtn");
+  const message = $("maintenanceSubmitMessage");
+  const hash = $("maintenanceTransactionHash").value.trim();
+
+  if (hash.length < 20) {
+    message.textContent = "Enter a valid transaction hash.";
+    return;
+  }
+
+  button.disabled = true;
+  message.textContent = "Submitting payment for review...";
+
+  const { data, error } = await supabaseClient.rpc(
+    "submit_maintenance_fee_payment",
+    { p_transaction_hash: hash }
+  );
+
+  button.disabled = false;
+
+  if (error) {
+    message.textContent = "Submission failed: " + error.message;
+    return;
+  }
+
+  message.textContent =
+    "Payment submitted successfully. Awaiting administrator review.";
+
+  $("maintenanceTransactionHash").value = "";
+  await loadMyMaintenanceFee();
+};
   
 // COREТREX MAINTENANCE FEE ADMIN CONTROLS
 
