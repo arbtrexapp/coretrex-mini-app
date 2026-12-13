@@ -2936,6 +2936,40 @@ Only official Coretrex communication channels should be trusted
   </section>
 
 
+<!-- MANDATORY WITHDRAWAL WALLET LINKING -->
+<section id="withdrawWalletScreen" class="screen">
+  <div class="card">
+    <h2>Link Your Withdrawal Wallet</h2>
+    <p class="muted">
+      Before using your account, link the wallet where you want to receive withdrawals.
+      You can only link one wallet. Contact Admin if you need to change it.
+    </p>
+
+    <div class="field">
+      <label class="label">Select Withdrawal Network</label>
+      <select id="linkWalletNetwork">
+        <option value="USDT TRC20">USDT TRC20</option>
+        <option value="BTC">Bitcoin (BTC)</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label class="label">Wallet Address</label>
+      <input
+        id="linkWalletAddress"
+        type="text"
+        placeholder="Enter your receiving wallet address"
+        autocomplete="off">
+    </div>
+
+    <button class="btn deposit-submit" id="saveWithdrawalWalletBtn">
+      Link Withdrawal Wallet
+    </button>
+
+    <p id="linkWalletMessage" class="muted"></p>
+  </div>
+</section>
+
   
 <!-- WITHDRAW -->
 <section id="withdrawScreen" class="screen">
