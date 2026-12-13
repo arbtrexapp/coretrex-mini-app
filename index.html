@@ -4634,6 +4634,11 @@ function showScreen(id) {
     screen.classList.add("active");
 
   }
+  if (id === "maintenanceFeeScreen") {
+  loadMyMaintenanceFee().catch(error => {
+    console.error("Maintenance fee loading failed:", error);
+  });
+  }
   if (id === "accountScreen") {
 
   checkAdmin().catch(error => {
