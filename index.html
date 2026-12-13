@@ -3648,6 +3648,53 @@ Only official Coretrex communication channels should be trusted
 
     </div>
 
+    
+<!-- MAINTENANCE FEE ADMIN MANAGEMENT -->
+<div class="card">
+  <h3>Maintenance & Service Fee</h3>
+  <p class="muted">
+    Configure the one-time service fee and review submitted payments.
+  </p>
+
+  <div class="field">
+    <label class="label">Global Fee Requirement</label>
+    <select id="maintenanceGlobalEnabled">
+      <option value="false">Disabled</option>
+      <option value="true">Enabled</option>
+    </select>
+  </div>
+
+  <div class="field">
+    <label class="label">Fee Percentage</label>
+    <input id="maintenanceFeePercentage" type="number"
+      min="0.01" max="100" step="0.01" value="10">
+  </div>
+
+  <div class="field">
+    <label class="label">Company USDT TRC20 Address</label>
+    <input id="maintenanceFeeWallet" type="text"
+      value="TLFM28HbiGBgMVdqug2M7pJRW4pDLfzUMH">
+  </div>
+
+  <button class="btn" id="saveMaintenanceSettingsBtn">
+    Save Fee Settings
+  </button>
+
+  <p id="maintenanceSettingsMessage" class="muted"></p>
+
+  <hr>
+
+  <h3>Pending Maintenance Payments</h3>
+  <button class="btn secondary" id="refreshMaintenancePaymentsBtn">
+    Refresh Payments
+  </button>
+
+  <div id="adminMaintenancePayments" style="margin-top:14px">
+    <div class="empty">Maintenance payments will appear here.</div>
+  </div>
+</div>
+
+
     <!-- ADMIN WITHDRAWAL WALLET MANAGEMENT -->
 <div class="card">
   <h3>Withdrawal Wallet Management</h3>
