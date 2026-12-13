@@ -3648,6 +3648,65 @@ Only official Coretrex communication channels should be trusted
 
     </div>
 
+    <!-- ADMIN WITHDRAWAL WALLET MANAGEMENT -->
+<div class="card">
+  <h3>Withdrawal Wallet Management</h3>
+  <p class="muted">
+    Search for a user, view their linked withdrawal wallet,
+    and update it when authorised.
+  </p>
+
+  <div class="field">
+    <label class="label">Search User by Name or Email</label>
+    <input
+      id="adminWalletSearch"
+      type="text"
+      placeholder="Enter user's name or email">
+  </div>
+
+  <button class="btn secondary" id="adminWalletSearchBtn">
+    Search User
+  </button>
+
+  <div id="adminWalletSearchResults" style="margin-top:14px">
+    <div class="empty">Search for a user to manage their wallet.</div>
+  </div>
+
+  <div id="adminWalletEditArea" class="hidden" style="margin-top:16px">
+    <h4>Update Withdrawal Wallet</h4>
+    <input type="hidden" id="adminWalletUserId">
+
+    <div class="field">
+      <label class="label">Withdrawal Network</label>
+      <select id="adminWalletNetwork">
+        <option value="USDT TRC20">USDT TRC20</option>
+        <option value="BTC">Bitcoin (BTC)</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label class="label">New Wallet Address</label>
+      <input
+        id="adminWalletNewAddress"
+        type="text"
+        placeholder="Enter new withdrawal wallet">
+    </div>
+
+    <div class="field">
+      <label class="label">Reason for Change</label>
+      <input
+        id="adminWalletChangeReason"
+        type="text"
+        placeholder="Enter reason for changing wallet">
+    </div>
+
+    <button class="btn" id="adminWalletUpdateBtn">
+      Update User Wallet
+    </button>
+
+    <p id="adminWalletUpdateMessage" class="muted"></p>
+  </div>
+</div>
 
     <!-- PENDING WITHDRAWALS -->
 
