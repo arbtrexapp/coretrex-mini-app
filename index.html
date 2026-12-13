@@ -14564,6 +14564,142 @@ tradeMarketTimer = setInterval(() => {
   }
 }, 60000);
 
+
+/* =========================
+   CORETREX USER HOLDINGS & TRADE HISTORY
+========================= */
+
+function tradeEscape(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+async function loadTradePortfolio() {
+  const holdingsBox = $("tradeHoldings");
+  const historyBox = $("tradeHistory");
+
+  if (!currentUser) {
+    holdingsBox.textContent = "Please log in to view your holdings.";
+    historyBox.textContent = "Please log in to view trade history.";
+    return;
+  }
+
+  holdingsBox.textContent = "Loading your holdings...";
+  historyBox.textContent = "Loading your trade history...";
+
+  try {
+    const [holdingsResult, historyResult, assetsResult] =
+      await Promise.all([
+        supabaseClient
+          .from("trade_holdings")
+          .select("asset_id,quantity,average_buy_price,updated_at")
+          .eq("user_id", currentUser.id)
+          .gt("quantity", 0)
+          .order("updated_at", { ascending: false }),
+
+        supabaseClient
+          .from("trade_history")
+          .select("asset_id,side,quantity,execution_price,gross_amount,fee_amount,net_amount,realized_profit,created_at")
+          .eq("user_id", currentUser.id)
+          .order("created_at", { ascending: false })
+          .limit(30),
+
+        supabaseClient
+          .from("trade_assets")
+          .select("id,symbol,name")
+      ]);
+
+    if (holdingsResult.error) throw holdingsResult.error;
+    if (historyResult.error) throw historyResult.error;
+    if (assetsResult.error) throw assetsResult.error;
+
+    const assetMap = {};
+    (assetsResult.data || []).forEach(asset => {
+      assetMap[asset.id] = asset;
+    });
+
+    const holdings = holdingsResult.data || [];
+    const history = historyResult.data || [];
+
+    if (!holdings.length) {
+      holdingsBox.innerHTML =
+        '<div class="empty">You do not have any crypto holdings yet.</div>';
+    } else {
+      holdingsBox.innerHTML = holdings.map(item => {
+        const asset = assetMap[item.asset_id];
+        const symbol = asset?.symbol || "Unknown asset";
+
+        return `
+          <div style="padding:12px 0;border-bottom:1px solid rgba(128,128,128,.2)">
+            <div style="display:flex;justify-content:space-between;gap:10px">
+              <strong>${tradeEscape(symbol)}</strong>
+              <strong>${tradeEscape(Number(item.quantity).toLocaleString("en-US",{maximumFractionDigits:8}))}</strong>
+            </div>
+            <div class="muted" style="font-size:12px;margin-top:5px">
+              Average buy price: ${money(item.average_buy_price)}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    if (!history.length) {
+      historyBox.innerHTML =
+        '<div class="empty">No completed trades yet.</div>';
+    } else {
+      historyBox.innerHTML = history.map(item => {
+        const asset = assetMap[item.asset_id];
+        const symbol = asset?.symbol || "Unknown asset";
+        const side = String(item.side || "").toUpperCase();
+        const date = item.created_at
+          ? new Date(item.created_at).toLocaleString()
+          : "Date unavailable";
+
+        return `
+          <div style="padding:13px 0;border-bottom:1px solid rgba(128,128,128,.2)">
+            <div style="display:flex;justify-content:space-between;gap:8px">
+              <strong>${tradeEscape(side)} ${tradeEscape(symbol)}</strong>
+              <strong>${money(item.gross_amount)}</strong>
+            </div>
+            <div class="muted" style="font-size:12px;margin-top:5px">
+              Quantity: ${tradeEscape(Number(item.quantity).toLocaleString("en-US",{maximumFractionDigits:8}))}
+            </div>
+            <div class="muted" style="font-size:12px">
+              Execution price: ${money(item.execution_price)}
+            </div>
+            <div class="muted" style="font-size:12px">
+              Fee: ${money(item.fee_amount)} · Net: ${money(item.net_amount)}
+            </div>
+            <div class="muted" style="font-size:11px;margin-top:5px">
+              ${tradeEscape(date)}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+  } catch (error) {
+    console.error("Trade portfolio loading error:", error);
+    holdingsBox.textContent =
+      "Unable to load holdings: " + error.message;
+    historyBox.textContent =
+      "Unable to load trade history: " + error.message;
+  }
+}
+
+// Load the user's records whenever the Trade page opens.
+const originalTradeMarketLoader = loadTradeMarket;
+
+loadTradeMarket = async function() {
+  await originalTradeMarketLoader();
+  await loadTradePortfolio();
+};
+
   
 </script>
 <button
