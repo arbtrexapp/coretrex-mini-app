@@ -1990,6 +1990,128 @@ button.history-item:last-child {
 
 </section>
 <!-- END PROMOTIONAL OFFER SCREEN -->
+
+<!-- CORETREX TRADING SCREEN -->
+<section id="tradeScreen" class="screen">
+
+  <div class="top">
+    <div class="logo">C</div>
+    <div>
+      <div class="brand">Coretrex</div>
+      <div class="eyebrow">CRYPTO SPOT TRADING</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;align-items:center">
+      <div>
+        <div class="label">LIVE MARKET PRICE</div>
+        <h3 id="tradeAssetName">Bitcoin (BTC)</h3>
+      </div>
+      <span class="badge">LIVE</span>
+    </div>
+
+    <div id="tradeLivePrice"
+      style="font-size:29px;font-weight:900;margin-top:12px">
+      Loading price...
+    </div>
+    <div id="tradePriceChange" class="muted">
+      Market data loading...
+    </div>
+    <div class="muted" id="tradePriceUpdated"
+      style="font-size:11px;margin-top:8px">
+      Waiting for market data
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Place a Trade</h3>
+
+    <label for="tradeAsset">Select Cryptocurrency</label>
+    <select id="tradeAsset" class="input">
+      <option value="BTC">Bitcoin (BTC)</option>
+      <option value="ETH">Ethereum (ETH)</option>
+      <option value="SOL">Solana (SOL)</option>
+      <option value="BNB">BNB</option>
+      <option value="XRP">XRP</option>
+      <option value="ADA">Cardano (ADA)</option>
+      <option value="DOGE">Dogecoin (DOGE)</option>
+      <option value="TRX">TRON (TRX)</option>
+      <option value="LTC">Litecoin (LTC)</option>
+      <option value="LINK">Chainlink (LINK)</option>
+      <option value="AVAX">Avalanche (AVAX)</option>
+      <option value="DOT">Polkadot (DOT)</option>
+    </select>
+
+    <div class="row" style="gap:10px;margin-top:16px">
+      <button type="button" id="tradeBuyTab"
+        class="btn" style="flex:1">BUY</button>
+      <button type="button" id="tradeSellTab"
+        class="btn secondary" style="flex:1">SELL</button>
+    </div>
+
+    <label for="tradeQuantity" style="display:block;margin-top:18px">
+      Quantity
+    </label>
+    <input id="tradeQuantity" class="input"
+      type="number" min="0" step="any"
+      placeholder="Enter crypto quantity">
+
+    <div class="card" style="margin-top:15px;background:#101b17">
+      <div class="row" style="justify-content:space-between">
+        <span class="muted">Estimated order value</span>
+        <strong id="tradeEstimatedValue">$0.00</strong>
+      </div>
+      <div class="row" style="justify-content:space-between;margin-top:10px">
+        <span class="muted">Trading fee (0.5%)</span>
+        <strong id="tradeEstimatedFee">$0.00</strong>
+      </div>
+      <div class="row" style="justify-content:space-between;margin-top:10px">
+        <span class="muted">Estimated total</span>
+        <strong id="tradeEstimatedTotal">$0.00</strong>
+      </div>
+    </div>
+
+    <button type="button" id="tradePreviewBtn"
+      class="btn" style="width:100%;margin-top:18px">
+      REVIEW TRADE
+    </button>
+
+    <div id="tradeMessage" class="muted"
+      style="margin-top:12px"></div>
+  </div>
+
+  <div class="card">
+    <h3>My Crypto Holdings</h3>
+    <div id="tradeHoldings">
+      <div class="empty">Your holdings will appear here.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Trade History</h3>
+    <div id="tradeHistory">
+      <div class="empty">Your completed trades will appear here.</div>
+    </div>
+  </div>
+
+  <div class="muted" style="font-size:11px;margin:12px 4px">
+    Coretrex internal spot trading. Orders use verified market reference
+    prices and your available Coretrex balance. This is not direct
+    execution on an external cryptocurrency exchange. Cryptocurrency
+    prices can change rapidly.
+  </div>
+
+  <button type="button" class="btn secondary"
+    onclick="showScreen('homeScreen')"
+    style="width:100%">
+    Back to Home
+  </button>
+
+</section>
+<!-- END CORETREX TRADING SCREEN -->
+
+  
   <!-- HOME -->
   <section id="homeScreen" class="screen active">
 
