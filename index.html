@@ -10115,6 +10115,177 @@ $("adminWalletUpdateBtn").onclick = async () => {
   $("adminWalletEditArea").classList.add("hidden");
 };
 
+  
+// COREТREX MAINTENANCE FEE ADMIN CONTROLS
+
+async function loadMaintenanceFeeSettings() {
+  const message = $("maintenanceSettingsMessage");
+
+  const { data, error } = await supabaseClient
+    .from("maintenance_fee_settings")
+    .select("enabled, percentage, wallet_address")
+    .eq("id", 1)
+    .single();
+
+  if (error) {
+    message.textContent = "Unable to load settings: " + error.message;
+    return;
+  }
+
+  $("maintenanceGlobalEnabled").value = String(data.enabled);
+  $("maintenanceFeePercentage").value = data.percentage;
+  $("maintenanceFeeWallet").value = data.wallet_address;
+}
+
+$("saveMaintenanceSettingsBtn").onclick = async () => {
+  const button = $("saveMaintenanceSettingsBtn");
+  const message = $("maintenanceSettingsMessage");
+
+  if (!isAdmin) {
+    message.textContent = "Administrator access required.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Saving...";
+
+  const { error } = await supabaseClient.rpc(
+    "admin_configure_maintenance_fee",
+    {
+      p_enabled: $("maintenanceGlobalEnabled").value === "true",
+      p_percentage: Number($("maintenanceFeePercentage").value),
+      p_wallet_address: $("maintenanceFeeWallet").value.trim()
+    }
+  );
+
+  button.disabled = false;
+  button.textContent = "Save Fee Settings";
+
+  if (error) {
+    message.textContent = "Save failed: " + error.message;
+    return;
+  }
+
+  message.textContent = "Maintenance fee settings saved successfully.";
+};
+
+async function loadAdminMaintenancePayments() {
+  const list = $("adminMaintenancePayments");
+
+  if (!isAdmin) {
+    list.textContent = "Administrator access required.";
+    return;
+  }
+
+  list.innerHTML = '<div class="empty">Loading payments...</div>';
+
+  const { data, error } = await supabaseClient
+    .from("maintenance_fee_payments")
+    .select("*")
+    .eq("status", "pending")
+    .order("submitted_at", { ascending: false });
+
+  if (error) {
+    list.textContent = "Unable to load payments: " + error.message;
+    return;
+  }
+
+  if (!data || !data.length) {
+    list.innerHTML = '<div class="empty">No pending maintenance payments.</div>';
+    return;
+  }
+
+  const userIds = [...new Set(data.map(p => p.user_id))];
+
+  const { data: profiles, error: profileError } = await supabaseClient
+    .from("profiles")
+    .select("id, full_name, email")
+    .in("id", userIds);
+
+  if (profileError) {
+    list.textContent = "Unable to load user details: " + profileError.message;
+    return;
+  }
+
+  const profileMap = new Map((profiles || []).map(p => [p.id, p]));
+
+  list.innerHTML = data.map(payment => {
+    const user = profileMap.get(payment.user_id) || {};
+
+    return `
+      <div class="history-item">
+        <b>${escapeHtml(user.full_name || "User")}</b>
+        <div class="muted">${escapeHtml(user.email || "")}</div>
+        <p>Balance: $${Number(payment.balance_snapshot).toFixed(2)}</p>
+        <p>Fee: $${Number(payment.fee_amount).toFixed(2)}</p>
+        <p>Network: USDT TRC20</p>
+        <p>Transaction hash:</p>
+        <div style="overflow-wrap:anywhere">
+          ${escapeHtml(payment.transaction_hash)}
+        </div>
+        <p>Submitted: ${new Date(payment.submitted_at).toLocaleString()}</p>
+        <div class="field">
+          <label class="label">Admin Review Note</label>
+          <input type="text"
+            id="maintenanceNote_${payment.id}"
+            placeholder="Optional note">
+        </div>
+        <button class="btn"
+          data-maintenance-review="approved"
+          data-payment-id="${payment.id}">
+          Approve Payment
+        </button>
+        <button class="btn secondary"
+          data-maintenance-review="rejected"
+          data-payment-id="${payment.id}">
+          Reject Payment
+        </button>
+      </div>
+    `;
+  }).join("");
+}
+
+$("refreshMaintenancePaymentsBtn").onclick =
+  loadAdminMaintenancePayments;
+
+$("adminMaintenancePayments").addEventListener("click", async event => {
+  const button = event.target.closest("[data-maintenance-review]");
+  if (!button) return;
+
+  if (!isAdmin) return;
+
+  const paymentId = button.dataset.paymentId;
+  const decision = button.dataset.maintenanceReview;
+  const note = $("maintenanceNote_" + paymentId).value.trim();
+
+  if (decision === "rejected" && !note) {
+    alert("Please enter a reason for rejecting this payment.");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Processing...";
+
+  const { error } = await supabaseClient.rpc(
+    "admin_review_maintenance_fee",
+    {
+      p_payment_id: paymentId,
+      p_decision: decision,
+      p_note: note || null
+    }
+  );
+
+  if (error) {
+    button.disabled = false;
+    button.textContent =
+      decision === "approved" ? "Approve Payment" : "Reject Payment";
+    alert("Review failed: " + error.message);
+    return;
+  }
+
+  await loadAdminMaintenancePayments();
+});
+
 
 async function loadPendingWithdrawals() {
 
