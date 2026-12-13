@@ -14485,7 +14485,7 @@ async function loadTradeMarket() {
     const [settingsResult, assetsResult] = await Promise.all([
       supabaseClient
         .from("trade_settings")
-        .select("trading_enabled,trading_fee_percent,min_order_usd,max_order_usd")
+        .select("trading_enabled,trading_fee_percent,minimum_order_usd,maximum_order_usd")
         .eq("id", 1)
         .maybeSingle(),
 
