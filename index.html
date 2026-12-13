@@ -9937,6 +9937,137 @@ async function reviewDeposit(
 
 }
 
+  // ADMIN WITHDRAWAL WALLET MANAGEMENT
+
+let adminWalletSearchRows = [];
+
+$("adminWalletSearchBtn").onclick = async () => {
+  const query = $("adminWalletSearch").value.trim();
+  const results = $("adminWalletSearchResults");
+
+  if (!query) {
+    results.innerHTML = '<div class="empty">Enter a name or email.</div>';
+    return;
+  }
+
+  results.innerHTML = '<div class="empty">Searching users...</div>';
+
+  const { data, error } = await supabaseClient.rpc(
+    "admin_search_withdrawal_wallets",
+    { p_search: query }
+  );
+
+  if (error) {
+    results.innerHTML =
+      `<div class="empty error">${escapeHtml(error.message)}</div>`;
+    return;
+  }
+
+  adminWalletSearchRows = data || [];
+
+  if (!adminWalletSearchRows.length) {
+    results.innerHTML = '<div class="empty">No matching users found.</div>';
+    return;
+  }
+
+  results.innerHTML = adminWalletSearchRows.map((user, index) => `
+    <div class="history-item">
+      <b>${escapeHtml(user.full_name || "Unnamed User")}</b>
+      <div class="muted">${escapeHtml(user.email || "")}</div>
+      <div class="muted" style="margin-top:7px">
+        Network: ${escapeHtml(user.network || "No wallet linked")}
+      </div>
+      <div class="address" style="margin-top:5px;overflow-wrap:anywhere">
+        ${escapeHtml(user.wallet_address || "Not linked")}
+      </div>
+      <button class="btn secondary"
+        data-admin-wallet-select="${index}"
+        style="margin-top:10px">
+        Manage Wallet
+      </button>
+    </div>
+  `).join("");
+};
+
+$("adminWalletSearchResults").addEventListener("click", event => {
+  const button = event.target.closest("[data-admin-wallet-select]");
+  if (!button) return;
+
+  const user = adminWalletSearchRows[
+    Number(button.dataset.adminWalletSelect)
+  ];
+
+  if (!user) return;
+
+  $("adminWalletUserId").value = user.user_id;
+  $("adminWalletNetwork").value =
+    user.network || "USDT TRC20";
+  $("adminWalletNewAddress").value =
+    user.wallet_address || "";
+  $("adminWalletChangeReason").value = "";
+  $("adminWalletUpdateMessage").textContent = "";
+
+  $("adminWalletEditArea").classList.remove("hidden");
+});
+
+$("adminWalletUpdateBtn").onclick = async () => {
+  const button = $("adminWalletUpdateBtn");
+  const message = $("adminWalletUpdateMessage");
+
+  const userId = $("adminWalletUserId").value;
+  const network = $("adminWalletNetwork").value;
+  const address = $("adminWalletNewAddress").value.trim();
+  const reason = $("adminWalletChangeReason").value.trim();
+
+  if (!userId) {
+    message.textContent = "Select a user first.";
+    return;
+  }
+
+  if (network === "USDT TRC20" &&
+      !/^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(address)) {
+    message.textContent = "Enter a valid USDT TRC20 address.";
+    return;
+  }
+
+  if (network === "BTC" &&
+      !/^(bc1[a-zA-HJ-NP-Z0-9]{20,60}|[13][a-km-zA-HJ-NP-Z1-9]{25,34})$/.test(address)) {
+    message.textContent = "Enter a valid Bitcoin address.";
+    return;
+  }
+
+  if (!reason) {
+    message.textContent = "Enter the reason for this wallet change.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Updating...";
+
+  const { data, error } = await supabaseClient.rpc(
+    "admin_update_withdrawal_wallet",
+    {
+      p_user_id: userId,
+      p_network: network,
+      p_wallet_address: address,
+      p_reason: reason
+    }
+  );
+
+  button.disabled = false;
+  button.textContent = "Update User Wallet";
+
+  if (error) {
+    message.textContent = "Update failed: " + error.message;
+    return;
+  }
+
+  message.textContent = "User withdrawal wallet updated successfully.";
+
+  $("adminWalletSearchBtn").click();
+  $("adminWalletEditArea").classList.add("hidden");
+};
+
 
 async function loadPendingWithdrawals() {
 
