@@ -5311,6 +5311,14 @@ async function openApp() {
   $("app")
     .classList.remove("hidden");
 
+  
+  const linkedWallet = await loadWithdrawalWallet();
+
+  if (!linkedWallet) {
+    showScreen("withdrawWalletScreen");
+    return;
+  }
+
 
   $("accountEmail").textContent =
     currentUser.email || "";
