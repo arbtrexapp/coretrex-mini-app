@@ -1991,54 +1991,96 @@ button.history-item:last-child {
 </section>
 <!-- END PROMOTIONAL OFFER SCREEN -->
 
-<!-- CORETREX TRADING SCREEN -->
-<section id="tradeScreen" class="screen">
 
-  <div class="top">
-    <div class="logo">C</div>
-    <div>
-      <div class="brand">Coretrex</div>
-      <div class="eyebrow">CRYPTO SPOT TRADING</div>
+<!-- CORETREX TRADING SCREEN -->
+<style>
+#tradeScreen{background:radial-gradient(ellipse at 50% 0%,rgba(16,185,129,.10),transparent 38%),#080e15}
+#tradeScreen .trade-pro-header{display:flex;justify-content:space-between;align-items:center;margin:0 0 20px}
+#tradeScreen .trade-pro-tag{font-size:9px;letter-spacing:1.8px;color:#55dba2;font-weight:800}
+#tradeScreen .trade-pro-pill{border:1px solid #205a43;background:#0d241b;color:#62e5aa;padding:7px 10px;border-radius:30px;font-size:10px;font-weight:800}
+#tradeScreen .trade-equity{padding:20px;border:1px solid #24513f;border-radius:22px;background:linear-gradient(135deg,#102b22,#0d1719 70%);margin-bottom:13px}
+#tradeScreen .trade-equity-value{font-size:30px;font-weight:900;letter-spacing:-1px;margin:7px 0}
+#tradeScreen .trade-metric-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:15px}
+#tradeScreen .trade-metric{background:#0a1715;border:1px solid #1d3a30;border-radius:13px;padding:11px}
+#tradeScreen .trade-metric small{display:block;color:#82988f;font-size:10px;margin-bottom:6px}
+#tradeScreen .trade-metric strong{font-size:13px}
+#tradeScreen .trade-panel{background:linear-gradient(145deg,#121e29,#0c141d);border:1px solid #263847;border-radius:19px;padding:16px;margin:13px 0}
+#tradeScreen .trade-panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:13px}
+#tradeScreen .trade-panel-head h3{font-size:15px;margin:0}
+#tradeScreen .trade-market-price{font-size:29px;font-weight:900;letter-spacing:-.8px;margin:9px 0 3px}
+#tradeScreen .trade-market-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#tradeScreen .trade-live-dot{display:inline-block;width:7px;height:7px;background:#35d98b;border-radius:50%;margin-right:6px}
+#tradeScreen .trade-side-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:13px 0}
+#tradeScreen .trade-side-switch .btn{border-radius:11px;padding:13px}
+#tradeScreen #tradeBuyTab:not(.secondary){background:linear-gradient(120deg,#087b4d,#16b978);color:#fff}
+#tradeScreen #tradeSellTab:not(.secondary){background:linear-gradient(120deg,#a33d48,#e05d68);color:#fff}
+#tradeScreen .trade-estimate{background:#091510;border:1px solid #244638;border-radius:14px;padding:14px;margin-top:14px}
+#tradeScreen .trade-estimate .row{padding:5px 0}
+#tradeScreen #tradePreviewBtn{background:linear-gradient(120deg,#0a9a65,#22c982);color:#04150e;letter-spacing:.5px}
+#tradeScreen .trade-disclaimer{font-size:10px;line-height:1.7;color:#84958f;padding:12px;border:1px solid #24352f;border-radius:13px;background:#0d1714;margin:14px 0}
+#tradeScreen .trade-subnav{display:flex;gap:7px;overflow:auto;margin:12px 0}
+#tradeScreen .trade-subnav span{white-space:nowrap;border:1px solid #263b36;background:#0d1916;color:#9cb5a9;border-radius:30px;padding:7px 10px;font-size:10px}
+#tradeScreen .trade-subnav span:first-child{color:#5be0a2;border-color:#236a4b;background:#10271d}
+</style>
+
+<section id="tradeScreen" class="screen">
+  <div class="trade-pro-header">
+    <div class="top" style="margin:0">
+      <div class="logo" style="border-color:#176b4b;background:#0d241b;color:#5be0a2">C</div>
+      <div>
+        <div class="brand">Coretrex</div>
+        <div class="eyebrow">ADVANCED SPOT TERMINAL</div>
+      </div>
+    </div>
+    <span class="trade-pro-pill">● MARKET</span>
+  </div>
+
+  <div class="trade-equity">
+    <div class="row" style="align-items:center">
+      <div class="label">AVAILABLE TRADING BALANCE</div>
+      <span class="trade-pro-tag">ACCOUNT EQUITY</span>
+    </div>
+    <div id="tradeAvailableBalance" class="trade-equity-value">Loading balance...</div>
+    <div class="muted" style="font-size:11px">Your available Coretrex account funds</div>
+    <div class="trade-metric-grid">
+      <div class="trade-metric">
+        <small>TRADING MODE</small>
+        <strong>Spot</strong>
+      </div>
+      <div class="trade-metric">
+        <small>EXECUTION FEE</small>
+        <strong>0.5%</strong>
+      </div>
     </div>
   </div>
 
-<div class="card">
-  <div class="label">AVAILABLE TRADING BALANCE</div>
-  <div id="tradeAvailableBalance"
-    style="font-size:28px;font-weight:900;margin-top:8px">
-    Loading balance...
-  </div>
-  <div class="muted" style="font-size:12px;margin-top:5px">
-    Your actual Coretrex account balance
-  </div>
-</div>
-
-  <div class="card">
-    <div class="row" style="justify-content:space-between;align-items:center">
+  <div class="trade-panel">
+    <div class="trade-panel-head">
       <div>
-        <div class="label">LIVE MARKET PRICE</div>
+        <div class="trade-pro-tag">LIVE MARKET</div>
         <h3 id="tradeAssetName">Bitcoin (BTC)</h3>
       </div>
-      <span class="badge">LIVE</span>
+      <span class="trade-pro-pill"><span class="trade-live-dot"></span>LIVE PRICE</span>
     </div>
-
-    <div id="tradeLivePrice"
-      style="font-size:29px;font-weight:900;margin-top:12px">
-      Loading price...
+    <div id="tradeLivePrice" class="trade-market-price">Loading price...</div>
+    <div class="trade-market-meta">
+      <div id="tradePriceChange" class="muted">Market data loading...</div>
+      <div id="tradePriceUpdated" class="muted" style="font-size:10px">Waiting for market data</div>
     </div>
-    <div id="tradePriceChange" class="muted">
-      Market data loading...
-    </div>
-    <div class="muted" id="tradePriceUpdated"
-      style="font-size:11px;margin-top:8px">
-      Waiting for market data
+    <div class="trade-subnav">
+      <span>SPOT</span>
+      <span>USD QUOTE</span>
+      <span>MARKET DATA</span>
     </div>
   </div>
 
-  <div class="card">
-    <h3>Place a Trade</h3>
+  <div class="trade-panel">
+    <div class="trade-panel-head">
+      <h3>Place an order</h3>
+      <span class="muted">MARKET ORDER</span>
+    </div>
 
-    <label for="tradeAsset">Select Cryptocurrency</label>
+    <label for="tradeAsset">Trading pair</label>
     <select id="tradeAsset" class="input">
       <option value="BTC">Bitcoin (BTC)</option>
       <option value="ETH">Ethereum (ETH)</option>
@@ -2054,73 +2096,66 @@ button.history-item:last-child {
       <option value="DOT">Polkadot (DOT)</option>
     </select>
 
-    <div class="row" style="gap:10px;margin-top:16px">
-      <button type="button" id="tradeBuyTab"
-        class="btn" style="flex:1">BUY</button>
-      <button type="button" id="tradeSellTab"
-        class="btn secondary" style="flex:1">SELL</button>
+    <div class="trade-side-switch">
+      <button type="button" id="tradeBuyTab" class="btn">BUY</button>
+      <button type="button" id="tradeSellTab" class="btn secondary">SELL</button>
     </div>
 
-    <label for="tradeQuantity" style="display:block;margin-top:18px">
-      Quantity
-    </label>
-    <input id="tradeQuantity" class="input"
-      type="number" min="0" step="any"
-      placeholder="Enter crypto quantity">
+    <label for="tradeQuantity">Order quantity</label>
+    <input id="tradeQuantity" class="input" type="number" min="0" step="any" placeholder="Enter crypto quantity">
 
-    <div class="card" style="margin-top:15px;background:#101b17">
-      <div class="row" style="justify-content:space-between">
+    <div class="trade-estimate">
+      <div class="trade-pro-tag" style="margin-bottom:7px">ORDER ESTIMATE</div>
+      <div class="row">
         <span class="muted">Estimated order value</span>
         <strong id="tradeEstimatedValue">$0.00</strong>
       </div>
-      <div class="row" style="justify-content:space-between;margin-top:10px">
+      <div class="row">
         <span class="muted">Trading fee (0.5%)</span>
         <strong id="tradeEstimatedFee">$0.00</strong>
       </div>
-      <div class="row" style="justify-content:space-between;margin-top:10px">
-        <span class="muted">Estimated total</span>
+      <div class="row" style="border-top:1px solid #244638;margin-top:7px;padding-top:12px">
+        <strong>Estimated total</strong>
         <strong id="tradeEstimatedTotal">$0.00</strong>
       </div>
     </div>
 
-    <button type="button" id="tradePreviewBtn"
-      class="btn" style="width:100%;margin-top:18px">
-      REVIEW TRADE
+    <button type="button" id="tradePreviewBtn" class="btn" style="width:100%;margin-top:16px">
+      REVIEW ORDER →
     </button>
-
-    <div id="tradeMessage" class="muted"
-      style="margin-top:12px"></div>
+    <div id="tradeMessage" class="muted" style="margin-top:12px"></div>
   </div>
 
-  <div class="card">
-    <h3>My Crypto Holdings</h3>
+  <div class="trade-panel">
+    <div class="trade-panel-head">
+      <h3>Portfolio holdings</h3>
+      <span class="trade-pro-tag">YOUR ASSETS</span>
+    </div>
     <div id="tradeHoldings">
       <div class="empty">Your holdings will appear here.</div>
     </div>
   </div>
 
-  <div class="card">
-    <h3>Trade History</h3>
+  <div class="trade-panel">
+    <div class="trade-panel-head">
+      <h3>Recent executions</h3>
+      <span class="trade-pro-tag">TRADE HISTORY</span>
+    </div>
     <div id="tradeHistory">
       <div class="empty">Your completed trades will appear here.</div>
     </div>
   </div>
 
-  <div class="muted" style="font-size:11px;margin:12px 4px">
-    Coretrex internal spot trading. Orders use verified market reference
-    prices and your available Coretrex balance. This is not direct
-    execution on an external cryptocurrency exchange. Cryptocurrency
-    prices can change rapidly.
+  <div class="trade-disclaimer">
+    Coretrex currently provides internal-ledger spot trading using verified market reference prices. Orders are not executed on an external exchange order book. Market prices may change rapidly.
   </div>
 
-  <button type="button" class="btn secondary"
-    onclick="showScreen('homeScreen')"
-    style="width:100%">
+  <button type="button" class="btn secondary" onclick="showScreen('homeScreen')" style="width:100%">
     Back to Home
   </button>
-
 </section>
 <!-- END CORETREX TRADING SCREEN -->
+
 
   
   <!-- HOME -->
