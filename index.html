@@ -14381,16 +14381,23 @@ function tradePriceText(value) {
   });
 }
 
+
 function updateTradeEstimate() {
   const quantity = Number($("tradeQuantity")?.value || 0);
   const symbol = $("tradeAsset")?.value;
-  const price = tradeMarketPrices[symbol];
+  const market = tradeMarketPrices[symbol];
+  const price = Number(market?.usd || 0);
 
-  const gross = quantity > 0 && price
-    ? quantity * price
-    : 0;
+  const gross =
+    Number.isFinite(quantity) &&
+    quantity > 0 &&
+    Number.isFinite(price) &&
+    price > 0
+      ? quantity * price
+      : 0;
 
   const fee = gross * tradeFeePercent / 100;
+
   const total = tradeSide === "buy"
     ? gross + fee
     : gross - fee;
