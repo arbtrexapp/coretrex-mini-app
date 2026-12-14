@@ -15014,6 +15014,183 @@ loadTradeMarket = async function() {
     }
   });
 })();
+
+/* CORETREX PERMANENT TRADE EXECUTION CONNECTION */
+
+(() => {
+  let tradeIsEnabled = false;
+  let tradeIsSubmitting = false;
+  let pendingTradeRequestId = null;
+
+  const button = document.getElementById("tradePreviewBtn");
+  const message = document.getElementById("tradeMessage");
+
+  if (!button || !message) return;
+
+  button.disabled = true;
+
+  const originalLoader = loadTradeMarket;
+
+  loadTradeMarket = async function () {
+    await originalLoader();
+
+    try {
+      const { data, error } = await supabaseClient
+        .from("trade_settings")
+        .select("trading_enabled")
+        .eq("id", 1)
+        .maybeSingle();
+
+      if (error) throw error;
+
+      tradeIsEnabled = data?.trading_enabled === true;
+      button.disabled = !tradeIsEnabled || tradeIsSubmitting;
+
+      message.textContent = tradeIsEnabled
+        ? "Trading enabled. Review your order before confirming."
+        : "Trading is currently disabled by the administrator.";
+
+    } catch (error) {
+      tradeIsEnabled = false;
+      button.disabled = true;
+      message.textContent = "Unable to verify trading status.";
+      console.error(error);
+    }
+  };
+
+  button.addEventListener("click", async () => {
+    if (!currentUser || !tradeIsEnabled || tradeIsSubmitting) return;
+
+    const symbol = document.getElementById("tradeAsset").value;
+    const quantity = Number(
+      document.getElementById("tradeQuantity").value
+    );
+    const referencePrice = Number(
+      tradeMarketPrices[symbol]?.usd
+    );
+
+    if (!Number.isFinite(quantity) || quantity <= 0) {
+      message.textContent = "Enter a valid quantity.";
+      return;
+    }
+
+    if (!Number.isFinite(referencePrice) || referencePrice <= 0) {
+      message.textContent = "Live market price is unavailable.";
+      return;
+    }
+
+    const gross = quantity * referencePrice;
+    const fee = gross * tradeFeePercent / 100;
+    const total = tradeSide === "buy"
+      ? gross + fee
+      : gross - fee;
+
+    const confirmed = window.confirm(
+      "Confirm " + tradeSide.toUpperCase() + " " +
+      quantity + " " + symbol +
+      "\nReference price: " + tradePriceText(referencePrice) +
+      "\nEstimated fee: " + money(fee) +
+      "\nEstimated " +
+      (tradeSide === "buy" ? "debit: " : "credit: ") +
+      money(total) +
+      "\n\nThe server will verify the final execution price."
+    );
+
+    if (!confirmed) return;
+
+    if (!pendingTradeRequestId) {
+      if (!window.crypto?.randomUUID) {
+        message.textContent =
+          "Your browser does not support secure trade requests.";
+        return;
+      }
+
+      pendingTradeRequestId = crypto.randomUUID();
+    }
+
+    tradeIsSubmitting = true;
+    button.disabled = true;
+    button.textContent = "EXECUTING...";
+
+    message.textContent = "Verifying and submitting your trade...";
+
+    try {
+      const { data, error } =
+        await supabaseClient.functions.invoke(
+          "coretrex-trade-execution",
+          {
+            body: {
+              symbol,
+              side: tradeSide,
+              quantity,
+              referencePrice,
+              requestId: pendingTradeRequestId
+            }
+          }
+        );
+
+      if (error) {
+        let errorMessage = error.message ||
+          "Trade could not be confirmed.";
+
+        if (error.context?.json) {
+          try {
+            const details = await error.context.json();
+            if (details.error) {
+              errorMessage = details.error;
+            }
+          } catch (_) {}
+        }
+
+        message.textContent =
+          errorMessage +
+          " Retry this same order if necessary; do not create a new order.";
+        return;
+      }
+
+      if (!data?.success || data?.trade?.success !== true) {
+        message.textContent =
+          data?.error || "Trade execution was not confirmed.";
+        return;
+      }
+
+      const result = data.trade;
+      pendingTradeRequestId = null;
+
+      message.textContent =
+        "TRADE COMPLETED: " +
+        String(result.side).toUpperCase() + " " +
+        result.quantity + " " +
+        (result.asset || symbol) +
+        " at " + tradePriceText(result.price) +
+        ". Fee: " + money(result.fee);
+
+      document.getElementById("tradeQuantity").value = "";
+
+      updateTradeEstimate();
+
+      await Promise.all([
+        loadTradePortfolio(),
+        loadTradeAvailableBalance()
+      ]);
+
+      await refreshTradeMarketPrices();
+
+    } catch (error) {
+      console.error("Trade execution error:", error);
+
+      message.textContent =
+        "The result could not be confirmed. Retry this same order; its request ID is retained.";
+
+    } finally {
+      tradeIsSubmitting = false;
+      button.textContent = "REVIEW TRADE";
+      button.disabled = !tradeIsEnabled;
+    }
+  });
+})();
+
+  
 </script>
     
   </div>
