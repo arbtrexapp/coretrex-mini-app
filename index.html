@@ -2110,6 +2110,19 @@ button.history-item:last-child {
 
   <div class="trade-panel">
     <div class="trade-panel-head">
+      <div>
+        <div class="trade-pro-tag">MARKET SCANNER</div>
+        <h3>Market Watchlist</h3>
+      </div>
+      <span class="trade-pro-pill">12 ASSETS</span>
+    </div>
+    <div id="tradeWatchlist">
+      <div class="muted">Loading market prices...</div>
+    </div>
+  </div>
+
+  <div class="trade-panel">
+    <div class="trade-panel-head">
       <h3>Place an order</h3>
       <span class="muted">MARKET ORDER</span>
     </div>
@@ -2165,6 +2178,26 @@ button.history-item:last-child {
       <h3>Portfolio holdings</h3>
       <span class="trade-pro-tag">YOUR ASSETS</span>
     </div>
+    
+<div id="tradePortfolioAnalytics" style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px">
+  <div style="background:#0b1913;border:1px solid #244638;border-radius:12px;padding:12px">
+    <div class="muted" style="font-size:10px">PORTFOLIO VALUE</div>
+    <strong id="tradePortfolioValue">Calculating...</strong>
+  </div>
+  <div style="background:#0b1913;border:1px solid #244638;border-radius:12px;padding:12px">
+    <div class="muted" style="font-size:10px">UNREALIZED P/L</div>
+    <strong id="tradePortfolioProfit">Calculating...</strong>
+  </div>
+  <div style="background:#0b1913;border:1px solid #244638;border-radius:12px;padding:12px">
+    <div class="muted" style="font-size:10px">COST BASIS</div>
+    <strong id="tradePortfolioCost">Calculating...</strong>
+  </div>
+  <div style="background:#0b1913;border:1px solid #244638;border-radius:12px;padding:12px">
+    <div class="muted" style="font-size:10px">ASSETS HELD</div>
+    <strong id="tradePortfolioCount">0</strong>
+  </div>
+</div>
+
     <div id="tradeHoldings">
       <div class="empty">Your holdings will appear here.</div>
     </div>
@@ -14476,6 +14509,114 @@ function updateTradeEstimate() {
   $("tradeEstimatedTotal").textContent = money(total);
 }
 
+  
+/* CORETREX MARKET WATCHLIST */
+
+function renderTradeWatchlist() {
+  const box = document.getElementById("tradeWatchlist");
+  if (!box) return;
+
+  if (!tradeMarketAssets.length) {
+    box.textContent = "Market assets are not available.";
+    return;
+  }
+
+  box.innerHTML = tradeMarketAssets.map(asset => {
+    const market = tradeMarketPrices[asset.symbol];
+    const price = Number(market?.usd || 0);
+    const change = Number(market?.usd_24h_change || 0);
+    const color = change >= 0 ? "#35d98b" : "#f06b75";
+
+    return `
+      <button type="button"
+        data-watch-symbol="${tradeEscape(asset.symbol)}"
+        style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 4px;background:transparent;border:0;border-bottom:1px solid #20382e;color:#e5f4eb;text-align:left">
+        <span>
+          <strong>${tradeEscape(asset.symbol)}</strong>
+          <span class="muted" style="display:block;font-size:10px">
+            ${tradeEscape(asset.name || asset.symbol)}
+          </span>
+        </span>
+        <span style="text-align:right">
+          <strong>${price > 0 ? tradePriceText(price) : "Loading..."}</strong>
+          <span style="display:block;font-size:11px;color:${color}">
+            ${market ? (change >= 0 ? "+" : "") + change.toFixed(2) + "%" : "--"}
+          </span>
+        </span>
+      </button>
+    `;
+  }).join("");
+
+  if (box.dataset.bound !== "true") {
+    box.dataset.bound = "true";
+
+    box.addEventListener("click", event => {
+      const button = event.target.closest("[data-watch-symbol]");
+      if (!button) return;
+
+      const selector = document.getElementById("tradeAsset");
+      if (!selector) return;
+
+      selector.value = button.dataset.watchSymbol;
+      selector.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+  }
+}
+
+
+/* CORETREX PORTFOLIO ANALYTICS */
+
+function renderTradePortfolioAnalytics(holdings) {
+  const valueBox = document.getElementById("tradePortfolioValue");
+  const profitBox = document.getElementById("tradePortfolioProfit");
+  const costBox = document.getElementById("tradePortfolioCost");
+  const countBox = document.getElementById("tradePortfolioCount");
+
+  if (!valueBox || !profitBox || !costBox || !countBox) return;
+
+  let marketValue = 0;
+  let costBasis = 0;
+  let missingPrices = false;
+
+  (holdings || []).forEach(item => {
+    const quantity = Number(item.quantity || 0);
+    const average = Number(item.average_buy_price || 0);
+    const asset = tradeMarketAssets.find(
+      entry => entry.id === item.asset_id
+    );
+    const price = Number(
+      tradeMarketPrices[asset?.symbol]?.usd || 0
+    );
+
+    if (price <= 0 || !Number.isFinite(price)) {
+      missingPrices = true;
+      return;
+    }
+
+    marketValue += quantity * price;
+    costBasis += quantity * average;
+  });
+
+  const profit = marketValue - costBasis;
+
+  valueBox.textContent = missingPrices
+    ? "Incomplete prices"
+    : money(marketValue);
+
+  costBox.textContent = money(costBasis);
+  countBox.textContent = String((holdings || []).length);
+
+  if (missingPrices) {
+    profitBox.textContent = "Awaiting prices";
+    profitBox.style.color = "#b7c8bf";
+  } else {
+    profitBox.textContent =
+      (profit >= 0 ? "+" : "") + money(profit);
+    profitBox.style.color =
+      profit >= 0 ? "#35d98b" : "#f06b75";
+  }
+}
+
 function updateTradeMarketDisplay() {
   const symbol = $("tradeAsset")?.value;
   const asset = tradeMarketAssets.find(a => a.symbol === symbol);
@@ -14535,6 +14676,7 @@ async function refreshTradeMarketPrices() {
     });
 
     updateTradeMarketDisplay();
+    renderTradeWatchlist();
 
   } catch (error) {
     console.error("Trade market error:", error);
@@ -14712,6 +14854,7 @@ async function loadTradePortfolio() {
 
     const holdings = holdingsResult.data || [];
     const history = historyResult.data || [];
+    renderTradePortfolioAnalytics(holdings);
 
     if (!holdings.length) {
       holdingsBox.innerHTML =
