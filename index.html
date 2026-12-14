@@ -15022,6 +15022,7 @@ loadTradeMarket = async function() {
   });
 })();
 
+
 /* CORETREX PERMANENT TRADE EXECUTION CONNECTION */
 
 (() => {
@@ -15124,7 +15125,7 @@ loadTradeMarket = async function() {
     try {
       const { data, error } =
         await supabaseClient.functions.invoke(
-          "coretrex-trade-execution",
+          "dynamic-service",
           {
             body: {
               symbol,
@@ -15196,6 +15197,7 @@ loadTradeMarket = async function() {
     }
   });
 })();
+
 
   
 </script>
