@@ -10529,7 +10529,7 @@ async function loadMyMaintenanceFee() {
     });
 
   $("maintenanceBalance").textContent =
-    money(data.available_balance);
+  money(data.assessment_balance);
 
   $("maintenanceRate").textContent =
     Number(data.percentage) + "%";
