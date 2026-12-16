@@ -2281,6 +2281,20 @@ button.history-item:last-child {
       </div>
     </div>
 
+    
+<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:15px">
+  <div style="flex:1;min-width:130px">
+    <div class="label">DISPLAY CURRENCY</div>
+    <div id="currencyRateNote" class="muted" style="font-size:10px;margin-top:4px">Detecting local currency...</div>
+  </div>
+  <select id="displayCurrency" aria-label="Display currency" style="width:auto;min-width:145px;max-width:55%;margin:0;padding:10px;background:#0b121c;border:1px solid #24513f;border-radius:10px;color:#45e69b;font-weight:800">
+    <option value="USD">USD — US Dollar</option>
+  </select>
+</div>
+<div style="font-size:10px;text-align:right;margin-top:-10px;margin-bottom:10px">
+  <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer" style="color:#8da99b">Rates by Exchange Rate API</a>
+</div>
+
 
     <div class="balance-card">
 
@@ -4848,18 +4862,186 @@ const $ = id =>
   document.getElementById(id);
 
 
-function money(value) {
 
-  const n =
-    Number(value || 0);
+let displayCurrencyCode =
+  localStorage.getItem("coretrex_display_currency") || "USD";
 
-  return "$" +
-    n.toLocaleString("en-US", {
-      minimumFractionDigits:2,
-      maximumFractionDigits:2
+let usdToDisplayRate = 1;
+let displayCurrencyRates = { USD: 1 };
+
+function money(value, maximumFractionDigits = 2) {
+  const converted =
+    Number(value || 0) * (Number(usdToDisplayRate) || 1);
+
+  try {
+    return new Intl.NumberFormat(undefined, {
+      style: "currency",
+      currency: displayCurrencyCode,
+      minimumFractionDigits: 2,
+      maximumFractionDigits
+    }).format(converted);
+  } catch (error) {
+    return displayCurrencyCode + " " +
+      converted.toLocaleString(undefined, {
+        minimumFractionDigits: 2,
+        maximumFractionDigits
+      });
+  }
+}
+
+async function initLocalCurrencyDisplay() {
+  const selector = $("displayCurrency");
+  const note = $("currencyRateNote");
+  if (!selector) return;
+
+  let detectedCurrency = "USD";
+
+  try {
+    const response = await fetch("https://ipapi.co/json/");
+    if (response.ok) {
+      const location = await response.json();
+      detectedCurrency =
+        String(location.currency || "USD").toUpperCase();
+    }
+  } catch (error) {
+    console.warn("Location detection unavailable.", error);
+  }
+
+  let rateData = null;
+  const cacheKey = "coretrex_usd_currency_rates_v1";
+
+  try {
+    const cached = JSON.parse(
+      localStorage.getItem(cacheKey) || "null"
+    );
+
+    if (
+      cached &&
+      cached.rates &&
+      cached.savedAt &&
+      Date.now() - cached.savedAt < 12 * 60 * 60 * 1000
+    ) {
+      rateData = cached;
+    }
+  } catch (error) {}
+
+  if (!rateData) {
+    const response = await fetch(
+      "https://open.er-api.com/v6/latest/USD"
+    );
+
+    if (!response.ok) {
+      throw new Error("Exchange rates unavailable.");
+    }
+
+    const fresh = await response.json();
+
+    if (fresh.result !== "success" || !fresh.rates) {
+      throw new Error("Invalid exchange-rate response.");
+    }
+
+    rateData = {
+      rates: fresh.rates,
+      savedAt: Date.now(),
+      updatedAt: fresh.time_last_update_utc || ""
+    };
+
+    try {
+      localStorage.setItem(
+        cacheKey,
+        JSON.stringify(rateData)
+      );
+    } catch (error) {}
+  }
+
+  displayCurrencyRates = rateData.rates;
+
+  const savedCurrency =
+    localStorage.getItem("coretrex_display_currency");
+
+  const initialCurrency =
+    savedCurrency || detectedCurrency;
+
+  displayCurrencyCode =
+    displayCurrencyRates[initialCurrency]
+      ? initialCurrency
+      : "USD";
+
+  usdToDisplayRate =
+    Number(displayCurrencyRates[displayCurrencyCode] || 1);
+
+  const names = typeof Intl.DisplayNames === "function"
+    ? new Intl.DisplayNames(
+        [navigator.language || "en"],
+        { type: "currency" }
+      )
+    : null;
+
+  selector.innerHTML = "";
+
+  Object.keys(displayCurrencyRates)
+    .sort()
+    .forEach(code => {
+      const option = document.createElement("option");
+      option.value = code;
+
+      let label = code;
+
+      try {
+        label = names ? (names.of(code) || code) : code;
+      } catch (error) {}
+
+      option.textContent = code + " — " + label;
+      selector.appendChild(option);
     });
 
+  selector.value = displayCurrencyCode;
+
+  if (!savedCurrency) {
+    localStorage.setItem(
+      "coretrex_display_currency",
+      displayCurrencyCode
+    );
+
+    if (displayCurrencyCode !== "USD") {
+      window.location.reload();
+      return;
+    }
+  }
+
+  if (note) {
+    note.textContent =
+      "Detected: " + detectedCurrency +
+      " · Rates updated " +
+      (rateData.updatedAt
+        ? new Date(rateData.updatedAt).toLocaleString()
+        : "recently");
+  }
+
+  selector.addEventListener("change", () => {
+    if (!displayCurrencyRates[selector.value]) return;
+
+    localStorage.setItem(
+      "coretrex_display_currency",
+      selector.value
+    );
+
+    window.location.reload();
+  });
 }
+
+initLocalCurrencyDisplay().catch(error => {
+  console.error("Currency setup failed:", error);
+
+  displayCurrencyCode = "USD";
+  usdToDisplayRate = 1;
+
+  const note = $("currencyRateNote");
+  if (note) {
+    note.textContent = "Exchange rates unavailable. Showing USD.";
+  }
+});
+
 
 
 function showScreen(id) {
@@ -8012,10 +8194,7 @@ async function loadMarketSnapshot() {
                 margin-top:13px;
                 white-space:nowrap
               ">
-                $${Number(coin.current_price).toLocaleString("en-US", {
-                  maximumFractionDigits:
-                    coin.id === "tether" ? 4 : 2
-                })}
+                ${money(coin.current_price, coin.id === "tether" ? 4 : 2)}
               </div>
 
               <div style="
@@ -8133,10 +8312,7 @@ async function loadLiveMarketChart(period = "24h") {
 
     const stroke = positive ? "#35c759" : "#ef7180";
 
-    priceBox.textContent = "$" + current.toLocaleString("en-US", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2
-    });
+    priceBox.textContent = money(current);
 
     nameBox.textContent = coinNames[activeMarketCoin];
 
@@ -14477,10 +14653,7 @@ let tradeSide = "buy";
 let tradeMarketTimer = null;
 
 function tradePriceText(value) {
-  return "$" + Number(value).toLocaleString("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 8
-  });
+  return money(value, 8);
 }
 
 
@@ -15009,11 +15182,8 @@ loadTradeMarket = async function() {
   }
 
   function formatPrice(value) {
-    return Number(value).toLocaleString("en-US", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 8
-    });
-  }
+  return money(value, 8);
+}
 
   function resizeCanvas() {
     const rect = canvas.getBoundingClientRect();
