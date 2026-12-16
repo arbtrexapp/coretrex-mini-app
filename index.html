@@ -4889,6 +4889,13 @@ function money(value, maximumFractionDigits = 2) {
   }
 }
 
+  function updatePlanCurrencyDisplays() {
+  document.querySelectorAll("[data-usd-display]").forEach(element => {
+    const usdAmount = Number(element.dataset.usdDisplay || 0);
+    element.textContent = money(usdAmount);
+  });
+}
+
 async function initLocalCurrencyDisplay() {
   const selector = $("displayCurrency");
   const note = $("currencyRateNote");
@@ -4969,6 +4976,7 @@ async function initLocalCurrencyDisplay() {
 
   usdToDisplayRate =
     Number(displayCurrencyRates[displayCurrencyCode] || 1);
+  updatePlanCurrencyDisplays();
 
   const names = typeof Intl.DisplayNames === "function"
     ? new Intl.DisplayNames(
