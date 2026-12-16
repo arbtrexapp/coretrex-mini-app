@@ -9165,9 +9165,9 @@ async function loadAdminInvestments() {
 
     const heading = document.createElement("h3");
     heading.textContent =
-      (investment.plan_name || "Investment") +
-      " — $" +
-      Number(investment.amount || 0).toLocaleString();
+  (investment.plan_name || "Investment") +
+  " — " +
+  money(investment.amount || 0);
 
     const details = document.createElement("p");
 
@@ -9643,8 +9643,8 @@ async function loadAdminUserOverview() {
             "5px";
 
           balance.textContent =
-            "Balance: $" +
-            user.balance.toFixed(2);
+  "Balance: " +
+  money(user.balance);
 
           const count =
             document.createElement("div");
@@ -9664,20 +9664,20 @@ async function loadAdminUserOverview() {
                     const invested = document.createElement("div");
           invested.className = "muted";
           invested.textContent =
-            "Invested Capital: $" +
-            user.investedCapital.toFixed(2);
+  "Invested Capital: " +
+  money(user.investedCapital);
 
           const profit = document.createElement("div");
           profit.className = "muted";
           profit.textContent =
-            "Realized P/L: $" +
-            user.realizedPL.toFixed(2);
+  "Realized P/L: " +
+  money(user.realizedPL);
 
           const referralFunds = document.createElement("div");
           referralFunds.className = "muted";
           referralFunds.textContent =
-            "Referral Balance: $" +
-            user.referralBalance.toFixed(2);
+  "Referral Balance: " +
+  money(user.referralBalance);
 
           card.appendChild(invested);
           card.appendChild(profit);
@@ -9732,9 +9732,9 @@ async function loadAdminUserOverview() {
               if (error) throw error;
 
               alert(
-                "Balance updated successfully.\nNew available balance: $" +
-                Number(newBalance).toFixed(2)
-              );
+  "Balance updated successfully.\nNew available balance: " +
+  money(newBalance)
+);
 
               await loadAdminUserOverview();
 
@@ -12146,10 +12146,8 @@ $("transferReferralBtn")?.addEventListener(
 
     if ($("referralMessage")) {
       $("referralMessage").textContent =
-        "$" +
-        Number(data).toFixed(2) +
-        " transferred to your available balance.";
-    }
+  money(data) +
+  " transferred to your available balance.";
 
 
     await loadAccount();
