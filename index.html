@@ -14965,7 +14965,7 @@ showScreen = function(id) {
   originalCoretrexShowScreen(id);
 
   if (id === "tradeScreen") {
-    loadTradeMarket();
+    window.loadTradeMarket();
   }
 };
 
@@ -15154,7 +15154,8 @@ loadTradeMarket = async function() {
   await previousTradeLoaderWithPortfolio();
   await loadTradeAvailableBalance();
 };
-
+window.loadTradeMarket = loadTradeMarket;
+  
 /* CORETREX REAL MARKET CANDLESTICK CHART */
 
 (() => {
@@ -15696,9 +15697,9 @@ loadTradeMarket = async function() {
 
   button.disabled = true;
 
-  const originalLoader = loadTradeMarket;
+  const originalLoader = window.loadTradeMarket;
 
-  loadTradeMarket = async function () {
+  window.loadTradeMarket = async function () {
     await originalLoader();
 
     try {
