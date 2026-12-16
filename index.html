@@ -10891,8 +10891,8 @@ async function loadAdminMaintenancePayments() {
       <div class="history-item">
         <b>${escapeHtml(user.full_name || "User")}</b>
         <div class="muted">${escapeHtml(user.email || "")}</div>
-        <p>Balance: $${Number(payment.balance_snapshot).toFixed(2)}</p>
-        <p>Fee: $${Number(payment.fee_amount).toFixed(2)}</p>
+        <p>Balance: ${money(payment.balance_snapshot)}</p>
+        <p>Fee: ${money(payment.fee_amount)}</p>
         <p>Network: USDT TRC20</p>
         <p>Transaction hash:</p>
         <div style="overflow-wrap:anywhere">
