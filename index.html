@@ -4731,7 +4731,17 @@ onclick="showScreen('maintenanceFeeScreen'); loadMyMaintenanceFee();">
   </nav>
 
 </div>
+<script>
+window.addEventListener("error", function(event) {
+  const message = document.getElementById("loginMessage");
 
+  if (message) {
+    message.textContent =
+      "JavaScript error at line " +
+      event.lineno + ": " + event.message;
+  }
+});
+</script>
 
 <script>
 
