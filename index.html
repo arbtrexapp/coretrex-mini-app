@@ -5165,7 +5165,7 @@ async function loadNotifications() {
 
   const { data, error } = await supabaseClient
     .from("notifications")
-    .select("id, title, message, type, is_read, created_at")
+    .select("id, title, message, type, is_read, created_at, read_at")
     .eq("user_id", currentUser.id)
     .order("created_at", { ascending: false });
 
