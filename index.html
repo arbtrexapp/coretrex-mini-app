@@ -9373,7 +9373,82 @@ details.textContent =
   });
 }
 
+async function loadAdminNotificationHistory() {
+  const list = $("adminNotificationHistoryList");
 
+  if (!list || !isAdmin) return;
+
+  list.textContent = "Loading notification history...";
+
+  const { data, error } = await supabaseClient.rpc(
+    "admin_get_notification_history",
+    {
+      p_search: $("adminNotificationHistorySearch")?.value?.trim() || "",
+      p_status: $("adminNotificationHistoryFilter")?.value || "all"
+    }
+  );
+
+  if (error) {
+    console.error("Notification history error:", error.message);
+    list.textContent = "Unable to load notification history: " + error.message;
+    return;
+  }
+
+  list.innerHTML = "";
+
+  if (!data || data.length === 0) {
+    list.textContent = "No notifications found.";
+    return;
+  }
+
+  data.forEach(item => {
+    const card = document.createElement("div");
+    card.style.cssText = "padding:14px;margin-bottom:10px;border:1px solid #263747;border-radius:10px;";
+
+    const email = document.createElement("div");
+    email.textContent = "User: " + (item.email || item.user_id);
+
+    const title = document.createElement("strong");
+    title.textContent = item.title || "Notification";
+
+    const message = document.createElement("p");
+    message.textContent = item.message || "";
+
+    const status = document.createElement("div");
+    status.textContent = item.is_read ? "Status: READ" : "Status: UNREAD";
+    status.style.color = item.is_read ? "#45e69b" : "#f0b45b";
+
+    const sent = document.createElement("div");
+    sent.textContent = "Sent: " + new Date(item.sent_at).toLocaleString("en-NG");
+
+    const read = document.createElement("div");
+    read.textContent = item.read_at
+      ? "Read: " + new Date(item.read_at).toLocaleString("en-NG")
+      : "Read: Not read yet";
+
+    [email, title, message, status, sent, read].forEach(element => {
+      element.style.cssText += "display:block;margin:5px 0;word-break:break-word;";
+      card.appendChild(element);
+    });
+
+    list.appendChild(card);
+  });
+}
+
+$("refreshAdminNotificationHistoryBtn")?.addEventListener(
+  "click",
+  loadAdminNotificationHistory
+);
+
+$("adminNotificationHistoryFilter")?.addEventListener(
+  "change",
+  loadAdminNotificationHistory
+);
+
+$("adminNotificationHistorySearch")?.addEventListener(
+  "input",
+  loadAdminNotificationHistory
+);
   
   async function loadAdminNotificationUsers() {
 
