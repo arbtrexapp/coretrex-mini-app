@@ -5232,14 +5232,33 @@ async function loadNotifications() {
 }
 
 
-function openNotificationDetail(notificationId) {
+async function openNotificationDetail(notificationId) {
   const list = $("notificationsList");
 
   const item = window.coretrexNotifications?.find(
     notification => String(notification.id) === String(notificationId)
   );
 
-  if (!list || !item) return;
+  if (!list || !item || !currentUser) return;
+
+  if (!item.is_read) {
+    const readAt = new Date().toISOString();
+
+    const { error } = await supabaseClient
+      .from("notifications")
+      .update({ is_read: true, read_at: readAt })
+      .eq("id", item.id)
+      .eq("user_id", currentUser.id)
+      .eq("is_read", false);
+
+    if (error) {
+      console.error("Notification read error:", error.message);
+    } else {
+      item.is_read = true;
+      item.read_at = readAt;
+      await loadNotificationUnreadCount();
+    }
+  }
 
   list.innerHTML = "";
 
@@ -5264,7 +5283,6 @@ function openNotificationDetail(notificationId) {
   message.className = "notification-detail-message";
 
   const messageText = String(item.message || "No additional details.");
-
   const parts = messageText.split(/(https?:\/\/[^\s]+)/g);
 
   parts.forEach(part => {
