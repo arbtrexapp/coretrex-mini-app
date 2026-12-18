@@ -9185,12 +9185,12 @@ await Promise.allSettled([
   window.loadAdminSupportMessages(),
   window.loadAdminLiveChatUsers(),
   loadAdminNotificationUsers(),
+  loadAdminNotificationHistory(),
   loadAdminUserOverview(),
   loadAdminInvestments(),
-    loadPromoOfferRecipients(),
+  loadPromoOfferRecipients(),
   window.loadAdminPromoInvestments()
 ]);
-
 $("adminMessage")
     .textContent = "";
 
