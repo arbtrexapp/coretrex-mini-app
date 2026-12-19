@@ -16165,17 +16165,48 @@ async function loadCoretrexSharesPage() {
     document.getElementById("mySharesCertificate").textContent =
       holding?.certificate_number || "Not issued";
 
-    const earnings = earningsResult.data || [];
-    const available = earnings
-      .filter(item => !item.transferred_at)
-      .reduce((sum, item) => sum + Number(item.amount || 0), 0);
+        const earnings = earningsResult.data || [];
+
+    const approvedResult = await supabaseClient
+      .from("coretrex_share_dividends")
+      .select("id,title")
+      .eq("status", "approved");
+
+    if (approvedResult.error) throw approvedResult.error;
+
+    const approvedMap = {};
+    (approvedResult.data || []).forEach(item => {
+      approvedMap[item.id] = item.title;
+    });
+
+    const payable = earnings.filter(item =>
+      !item.transferred_at && approvedMap[item.dividend_id]
+    );
+
+    const available = payable.reduce(
+      (sum, item) => sum + Number(item.amount || 0), 0
+    );
 
     document.getElementById("sharesDividendAvailable").textContent =
-      money(available) + " awaiting transfer";
+      money(available) + " available to transfer";
 
-    document.getElementById("sharesDividendHistory").textContent =
-      earnings.length + " dividend record(s)";
-
+    document.getElementById("sharesDividendHistory").innerHTML =
+      earnings.length
+        ? earnings.map(item => `
+          <div class="card">
+            <b>${approvedMap[item.dividend_id] || "Dividend"}</b>
+            <p>${money(item.amount)}</p>
+            <p>${item.transferred_at ? "Transferred" :
+              approvedMap[item.dividend_id] ? "Approved — awaiting transfer" :
+              "Awaiting approval"}</p>
+            ${!item.transferred_at && approvedMap[item.dividend_id] ? `
+              <button class="btn" onclick="transferCoretrexShareDividend('${item.id}')">
+                Transfer to Available Balance
+              </button>
+            ` : ""}
+          </div>
+        `).join("")
+        : "No dividend records yet.";
     const history = requestsResult.data || [];
 
     document.getElementById("sharesPurchaseHistory").innerHTML =
