@@ -3503,7 +3503,29 @@ onclick="showScreen('maintenanceFeeScreen'); loadMyMaintenanceFee();">
     </button>
   </div>
 
+<!-- SHAREHOLDER APPLICATION -->
+<div class="account-section" id="shareApplicationEntry">
+  <div class="account-section-heading">
+    <div class="account-section-icon">◆</div>
+    <div>
+      <b>Apply for Company Shares</b>
+      <div class="muted" style="font-size:12px">
+        Apply to become a Coretrex shareholder.
+      </div>
+    </div>
+  </div>
 
+  <p id="shareApplicationStatus" class="muted">
+    Checking application status...
+  </p>
+
+  <button class="btn account-action" type="button"
+    id="shareApplicationButton"
+    onclick="submitCoretrexShareApplication()">
+    Submit Shareholder Application
+  </button>
+</div>
+  
 <!-- CORETREX COMPANY SHARES -->
 <div class="account-section" id="sharesAccountEntry" style="display:none">
   <div class="account-section-heading">
