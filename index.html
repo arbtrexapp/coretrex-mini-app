@@ -16676,23 +16676,67 @@ async function transferCoretrexShareDividend(earningId) {
   // CHECK SHARES VISIBILITY ON ACCOUNT PAGE
 async function loadCoretrexSharesAccess() {
   const entry = document.getElementById("sharesAccountEntry");
-  if (!entry || !currentUser) return;
+  const status = document.getElementById("shareApplicationStatus");
+  const button = document.getElementById("shareApplicationButton");
+
+  if (!currentUser) return;
 
   try {
-    const { data, error } = await supabaseClient
+    const { data: access, error: accessError } = await supabaseClient
       .from("coretrex_shares_access")
       .select("is_enabled")
       .eq("user_id", currentUser.id)
       .maybeSingle();
 
-    if (error) throw error;
+    if (accessError) throw accessError;
 
-    entry.style.display =
-      data?.is_enabled === true ? "" : "none";
+    if (entry) {
+      entry.style.display = access?.is_enabled === true ? "" : "none";
+    }
+
+    const { data: applications, error: appError } = await supabaseClient
+      .from("coretrex_share_applications")
+      .select("id,status")
+      .eq("user_id", currentUser.id)
+      .order("submitted_at", { ascending: false })
+      .limit(1);
+
+    if (appError) throw appError;
+
+    const application = applications?.[0];
+
+    const { data: kyc, error: kycError } = await supabaseClient
+      .from("kyc_submissions")
+      .select("id")
+      .eq("user_id", currentUser.id)
+      .eq("status", "approved")
+      .limit(1)
+      .maybeSingle();
+
+    if (kycError) throw kycError;
+
+    if (application?.status === "pending") {
+      status.textContent = "Your shareholder application is awaiting company review.";
+      button.disabled = true;
+      button.textContent = "Application Pending";
+    } else if (application?.status === "approved") {
+      status.textContent = "Your shareholder application has been approved.";
+      button.disabled = true;
+      button.textContent = "Application Approved";
+    } else if (!kyc) {
+      status.textContent = "Your KYC documents must be approved before applying for company shares.";
+      button.disabled = true;
+    } else {
+      status.textContent = application?.status === "rejected"
+        ? "Your previous application was not approved. You may submit a new application."
+        : "Your approved KYC documents are ready. You can now apply.";
+      button.disabled = false;
+      button.textContent = "Submit Shareholder Application";
+    }
 
   } catch (error) {
-    entry.style.display = "none";
-    console.error("Shares visibility check failed:", error);
+    console.error("Shares application status failed:", error);
+    if (status) status.textContent = "Unable to check application status. Please try again.";
   }
 }
   
