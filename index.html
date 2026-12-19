@@ -5437,11 +5437,41 @@ function money(value, maximumFractionDigits = 2) {
   }
 }
 
-  function updatePlanCurrencyDisplays() {
+  function updateSharesPurchasePreview() {
+  const select = document.getElementById("sharesPurchasePercent");
+  const preview = document.getElementById("sharesPurchaseCostPreview");
+  const unit = document.getElementById("sharesUnitPrice");
+
+  if (unit) unit.textContent = money(5000);
+
+  if (select) {
+    Array.from(select.options).forEach(option => {
+      const percent = Number(option.value);
+      option.textContent =
+        percent + "% — " + money(percent * 5000);
+    });
+  }
+
+  if (select && preview) {
+    preview.textContent =
+      money(Number(select.value || 1) * 5000);
+  }
+}
+
+function updatePlanCurrencyDisplays() {
   document.querySelectorAll("[data-usd-display]").forEach(element => {
     const usdAmount = Number(element.dataset.usdDisplay || 0);
     element.textContent = money(usdAmount);
   });
+
+  updateSharesPurchasePreview();
+
+  const sharesSelect = document.getElementById("sharesPurchasePercent");
+
+  if (sharesSelect && !sharesSelect.dataset.previewBound) {
+    sharesSelect.addEventListener("change", updateSharesPurchasePreview);
+    sharesSelect.dataset.previewBound = "true";
+  }
 }
 
 async function initLocalCurrencyDisplay() {
