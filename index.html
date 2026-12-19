@@ -16355,7 +16355,155 @@ async function loadAdminCoretrexShares() {
     message.textContent = error.message || "Unable to load users.";
   }
 }
+// ADMIN: REVIEW SHAREHOLDER APPLICATIONS
+async function loadAdminCoretrexShareApplications() {
+  const output = document.getElementById("adminSharesApplications");
+  if (!output) return;
 
+  output.textContent = "Loading applications...";
+
+  try {
+    const { data: applications, error } = await supabaseClient
+      .from("coretrex_share_applications")
+      .select("id,user_id,kyc_submission_id,status,submitted_at")
+      .eq("status", "pending")
+      .order("submitted_at", { ascending: false });
+
+    if (error) throw error;
+
+    if (!applications?.length) {
+      output.textContent = "No pending shareholder applications.";
+      return;
+    }
+
+    const userIds = [...new Set(applications.map(a => a.user_id))];
+    const kycIds = [...new Set(applications.map(a => a.kyc_submission_id))];
+
+    const [profilesResult, kycResult] = await Promise.all([
+      supabaseClient.from("profiles")
+        .select("id,full_name,email")
+        .in("id", userIds),
+
+      supabaseClient.from("kyc_submissions")
+        .select("id,full_name,country,date_of_birth,document_type,document_front_path,document_back_path,selfie_path")
+        .in("id", kycIds)
+    ]);
+
+    if (profilesResult.error) throw profilesResult.error;
+    if (kycResult.error) throw kycResult.error;
+
+    const profiles = {};
+    (profilesResult.data || []).forEach(p => profiles[p.id] = p);
+
+    const kycs = {};
+    (kycResult.data || []).forEach(k => kycs[k.id] = k);
+
+    output.innerHTML = "";
+
+    for (const application of applications) {
+      const profile = profiles[application.user_id] || {};
+      const kyc = kycs[application.kyc_submission_id] || {};
+
+      const card = document.createElement("div");
+      card.className = "card";
+
+      const heading = document.createElement("h4");
+      heading.textContent = profile.full_name || kyc.full_name || "Applicant";
+      card.appendChild(heading);
+
+      const details = document.createElement("p");
+      details.textContent =
+        (profile.email || "No email") +
+        " | Country: " + (kyc.country || "Not recorded") +
+        " | Document: " + (kyc.document_type || "Not recorded");
+      card.appendChild(details);
+
+      const submitted = document.createElement("p");
+      submitted.textContent =
+        "Submitted: " + new Date(application.submitted_at).toLocaleString();
+      card.appendChild(submitted);
+
+      const addDocumentLink = async (path, label) => {
+        if (!path) return;
+
+        const { data, error } = await supabaseClient.storage
+          .from("kyc-documents")
+          .createSignedUrl(path, 300);
+
+        const link = document.createElement("a");
+        link.textContent = error ? label + " unavailable" : "View " + label;
+
+        if (!error && data?.signedUrl) {
+          link.href = data.signedUrl;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+        }
+
+        link.style.display = "block";
+        link.style.marginTop = "8px";
+        card.appendChild(link);
+      };
+
+      await addDocumentLink(kyc.document_front_path, "Front of ID");
+      await addDocumentLink(kyc.document_back_path, "Back of ID");
+      await addDocumentLink(kyc.selfie_path, "Selfie");
+
+      const note = document.createElement("textarea");
+      note.placeholder = "Admin review note (optional)";
+      note.style.marginTop = "12px";
+      card.appendChild(note);
+
+      for (const decision of ["approved", "rejected"]) {
+        const button = document.createElement("button");
+        button.className = "btn";
+        button.type = "button";
+        button.textContent = decision === "approved"
+          ? "Approve Application"
+          : "Reject Application";
+
+        button.style.marginTop = "10px";
+
+        button.addEventListener("click", async () => {
+          if (!confirm("Confirm you want to " + decision + " this application?")) return;
+
+          button.disabled = true;
+          button.textContent = "Processing...";
+
+          const { error } = await supabaseClient.rpc(
+            "admin_review_coretrex_share_application",
+            {
+              p_application_id: application.id,
+              p_decision: decision,
+              p_admin_note: note.value.trim() || null
+            }
+          );
+
+          if (error) {
+            alert("Review failed: " + error.message);
+            button.disabled = false;
+            button.textContent = decision === "approved"
+              ? "Approve Application"
+              : "Reject Application";
+            return;
+          }
+
+          alert("Application " + decision + " successfully.");
+          await loadAdminCoretrexShareApplications();
+          await loadAdminCoretrexShares();
+        });
+
+        card.appendChild(button);
+      }
+
+      output.appendChild(card);
+    }
+
+  } catch (error) {
+    console.error("Shareholder applications error:", error);
+    output.textContent = error.message || "Unable to load applications.";
+  }
+}
+  
 // ADMIN: LOAD APPROVED SHAREHOLDER REGISTER
 async function loadAdminCoretrexShareRegister() {
   const output = document.getElementById("adminSharesRegister");
