@@ -3897,7 +3897,7 @@ onclick="showScreen('maintenanceFeeScreen'); loadMyMaintenanceFee();">
         <div class="label">BECOME A SHAREHOLDER</div>
         <h3>Purchase Company Shares</h3>
         <p class="muted">
-          Each 1% ownership costs $5,000. Whole percentages only.
+          Each 1% ownership costs <span id="sharesUnitPrice">$5,000</span>. Whole percentages only.
         </p>
 
         <label for="sharesPurchasePercent">
@@ -3913,6 +3913,13 @@ onclick="showScreen('maintenanceFeeScreen'); loadMyMaintenanceFee();">
           <option value="10">10% — $50,000</option>
           <option value="20">20% — $100,000</option>
         </select>
+        <p class="muted">
+  Selected share price:
+  <strong id="sharesPurchaseCostPreview">$5,000</strong>
+</p>
+<p class="muted" style="font-size:11px">
+  Local currency display is an estimate. Payment remains in USDT TRC20.
+</p>
 
         <div class="shares-v2-card" style="margin-top:15px">
           <small>OFFICIAL USDT TRC20 PAYMENT ADDRESS</small>
