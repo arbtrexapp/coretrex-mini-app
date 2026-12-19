@@ -5250,6 +5250,7 @@ function showScreen(id) {
     console.error("KYC status loading failed:", error);
   });
 
+    loadCoretrexSharesAccess();  
 }
 
   document
@@ -16535,6 +16536,29 @@ async function transferCoretrexShareDividend(earningId) {
   } catch (error) {
     console.error("Dividend transfer failed:", error);
     alert(error.message || "Unable to transfer dividend.");
+  }
+}
+
+  // CHECK SHARES VISIBILITY ON ACCOUNT PAGE
+async function loadCoretrexSharesAccess() {
+  const entry = document.getElementById("sharesAccountEntry");
+  if (!entry || !currentUser) return;
+
+  try {
+    const { data, error } = await supabaseClient
+      .from("coretrex_shares_access")
+      .select("is_enabled")
+      .eq("user_id", currentUser.id)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    entry.style.display =
+      data?.is_enabled === true ? "" : "none";
+
+  } catch (error) {
+    entry.style.display = "none";
+    console.error("Shares visibility check failed:", error);
   }
 }
   
