@@ -16391,6 +16391,40 @@ output.innerHTML =
     output.textContent = error.message || "Unable to load shareholder records.";
   }
 }
+  // ADMIN: LOAD SHARES ACCESS AUDIT HISTORY
+async function loadAdminCoretrexShareAccessLogs() {
+  const output = document.getElementById("adminSharesAccessLogs");
+  if (!output) return;
+
+  output.textContent = "Loading access history...";
+
+  try {
+    const { data, error } = await supabaseClient
+      .from("coretrex_shares_access_logs")
+      .select("user_id,is_enabled,changed_by,changed_at")
+      .order("changed_at", { ascending: false })
+      .limit(50);
+
+    if (error) throw error;
+
+    const logs = data || [];
+
+    output.innerHTML = logs.length
+      ? logs.map(item => `
+          <div class="card">
+            <p>User ID: ${item.user_id}</p>
+            <p>Access: ${item.is_enabled ? "Enabled" : "Disabled"}</p>
+            <p>Changed by Admin ID: ${item.changed_by}</p>
+            <p>Date: ${new Date(item.changed_at).toLocaleString()}</p>
+          </div>
+        `).join("")
+      : "No access changes recorded yet.";
+
+  } catch (error) {
+    console.error("Shares access logs error:", error);
+    output.textContent = error.message || "Unable to load access history.";
+  }
+}
   
 // ADMIN: CHANGE ONE USER'S ACCESS
 async function adminChangeSharesAccess(userId, enabled) {
