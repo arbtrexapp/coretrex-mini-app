@@ -1801,6 +1801,74 @@ button.history-item:last-child {
     grid-template-columns: 1fr;
   }
 }
+    /* CORETREX SHARES - PHONE SCREEN FIX */
+.shares-v2,
+.shares-v2 * {
+  box-sizing: border-box;
+}
+
+.shares-v2 {
+  width: 100%;
+  max-width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.shares-v2-main {
+  width: 100%;
+  min-width: 0;
+}
+
+.shares-v2-sidebar,
+.shares-v2-card,
+.shares-v2-section {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.shares-v2-stats {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.shares-v2-card {
+  padding: 12px;
+}
+
+.shares-v2-card strong {
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+
+.shares-v2-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.shares-v2-nav button {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 10px 8px;
+  text-align: center;
+  white-space: normal;
+}
+
+#sharesScreen input,
+#sharesScreen select,
+#sharesScreen button {
+  max-width: 100%;
+}
+
+@media(max-width:380px) {
+  .shares-v2-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .shares-v2-nav button {
+    flex: 1 1 100%;
+  }
+}
 
   </style>
 </head>
