@@ -16461,12 +16461,25 @@ async function loadAdminCoretrexSharePurchases() {
 
   if (error) throw error;
 
+  const { data: profiles, error: profilesError } = await supabaseClient
+  .from("profiles")
+  .select("id,full_name,email");
+
+if (profilesError) throw profilesError;
+
+const profileMap = {};
+(profiles || []).forEach(user => {
+  profileMap[user.id] = user;
+});
+
   output.innerHTML = (data || []).map(item => `
     <div class="card">
       <b>${item.ownership_percent}% shares</b>
       <p>Amount: ${money(item.purchase_amount)}</p>
       <p>Transaction: <span style="word-break:break-all">${item.payment_reference}</span></p>
-      <p>User ID: ${item.user_id}</p>
+      <p>Name: ${profileMap[item.user_id]?.full_name || "Not available"}</p>
+<p>Email: ${profileMap[item.user_id]?.email || "Not available"}</p>
+<p>User ID: ${item.user_id}</p>
       <button class="btn" onclick="adminReviewCoretrexShare('${item.id}',true)">
         Approve Verified Payment
       </button>
