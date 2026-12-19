@@ -16368,7 +16368,7 @@ output.innerHTML =
     <p>Remaining ownership: ${remaining}%</p>
   </div>`;
 
-    output.innerHTML = holdings.length
+    output.innerHTML += holdings.length
       ? holdings.map(item => {
           const user = users[item.user_id] || {};
           return `
