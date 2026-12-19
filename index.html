@@ -16285,6 +16285,7 @@ async function loadAdminCoretrexShares() {
       `;
     }).join("");
 
+    await loadAdminCoretrexSharePurchases();
     message.textContent = "User access list loaded.";
 
   } catch (error) {
@@ -16312,6 +16313,65 @@ async function adminChangeSharesAccess(userId, enabled) {
   } catch (error) {
     console.error(error);
     alert(error.message || "Unable to update Shares access.");
+  }
+}
+
+// ADMIN: REVIEW SHARE PURCHASES
+async function loadAdminCoretrexSharePurchases() {
+  const output = document.getElementById("adminSharesPurchases");
+
+  const { data, error } = await supabaseClient
+    .from("coretrex_share_purchase_requests")
+    .select("id,user_id,ownership_percent,purchase_amount,payment_reference,created_at")
+    .eq("status", "pending")
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+
+  output.innerHTML = (data || []).map(item => `
+    <div class="card">
+      <b>${item.ownership_percent}% shares</b>
+      <p>Amount: ${money(item.purchase_amount)}</p>
+      <p>Transaction: <span style="word-break:break-all">${item.payment_reference}</span></p>
+      <p>User ID: ${item.user_id}</p>
+      <button class="btn" onclick="adminReviewCoretrexShare('${item.id}',true)">
+        Approve Verified Payment
+      </button>
+      <button class="btn" onclick="adminReviewCoretrexShare('${item.id}',false)">
+        Reject
+      </button>
+    </div>
+  `).join("") || "No pending purchase requests.";
+}
+
+// ADMIN: APPROVE OR REJECT
+async function adminReviewCoretrexShare(requestId, approve) {
+  const note = prompt(
+    approve
+      ? "Confirm blockchain payment verification. Enter admin note:"
+      : "Enter reason for rejection:"
+  );
+
+  if (note === null || !note.trim()) return;
+
+  try {
+    const { error } = await supabaseClient.rpc(
+      "admin_review_coretrex_share_purchase",
+      {
+        p_request_id: requestId,
+        p_approve: approve,
+        p_admin_note: note.trim()
+      }
+    );
+
+    if (error) throw error;
+
+    alert(approve ? "Share purchase approved." : "Purchase rejected.");
+    await loadAdminCoretrexShares();
+
+  } catch (error) {
+    console.error(error);
+    alert(error.message || "Unable to review purchase.");
   }
 }
   
