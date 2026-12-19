@@ -1870,6 +1870,36 @@ button.history-item:last-child {
   }
 }
 
+    /* MOBILE BOTTOM NAVIGATION FIX */
+.bottom {
+  left: 0;
+  right: 0;
+  transform: none;
+  width: 100%;
+  max-width: 100%;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: 7px 3px calc(7px + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+
+.bottom button {
+  min-width: 0;
+  width: 100%;
+  padding: 9px 1px;
+  font-size: 10px;
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+@media(max-width:360px) {
+  .bottom button {
+    font-size: 9px;
+    padding-left: 0;
+    padding-right: 0;
+  }
+}
+
   </style>
 </head>
 
