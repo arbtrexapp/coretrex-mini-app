@@ -16321,6 +16321,7 @@ async function loadAdminCoretrexShares() {
 
     await loadAdminCoretrexSharePurchases();
     await loadAdminCoretrexDividends();
+    await loadAdminCoretrexShareRegister();
     message.textContent = "User access list loaded.";
 
   } catch (error) {
@@ -16329,6 +16330,54 @@ async function loadAdminCoretrexShares() {
   }
 }
 
+// ADMIN: LOAD APPROVED SHAREHOLDER REGISTER
+async function loadAdminCoretrexShareRegister() {
+  const output = document.getElementById("adminSharesRegister");
+  if (!output) return;
+
+  output.textContent = "Loading shareholder records...";
+
+  try {
+    const [holdingsResult, usersResult] = await Promise.all([
+      supabaseClient.from("coretrex_shareholdings")
+        .select("user_id,ownership_percent,total_purchase_value,certificate_number,issued_at"),
+
+      supabaseClient.from("profiles")
+        .select("id,full_name,email")
+    ]);
+
+    if (holdingsResult.error) throw holdingsResult.error;
+    if (usersResult.error) throw usersResult.error;
+
+    const users = {};
+    (usersResult.data || []).forEach(user => {
+      users[user.id] = user;
+    });
+
+    const holdings = holdingsResult.data || [];
+
+    output.innerHTML = holdings.length
+      ? holdings.map(item => {
+          const user = users[item.user_id] || {};
+          return `
+            <div class="card">
+              <b>${user.full_name || user.email || "Shareholder"}</b>
+              <p>${user.email || ""}</p>
+              <p>Ownership: ${item.ownership_percent}%</p>
+              <p>Purchase value: ${money(item.total_purchase_value)}</p>
+              <p>Certificate: ${item.certificate_number || "Not issued"}</p>
+              <p>User ID: ${item.user_id}</p>
+            </div>
+          `;
+        }).join("")
+      : "No approved shareholders yet.";
+
+  } catch (error) {
+    console.error("Shareholder register error:", error);
+    output.textContent = error.message || "Unable to load shareholder records.";
+  }
+}
+  
 // ADMIN: CHANGE ONE USER'S ACCESS
 async function adminChangeSharesAccess(userId, enabled) {
   try {
