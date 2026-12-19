@@ -4014,6 +4014,42 @@ onclick="showScreen('maintenanceFeeScreen'); loadMyMaintenanceFee();">
       Review Coretrex deposit and withdrawal requests.
     </p>
 
+<!-- CORETREX SHARES ADMIN -->
+<div class="card">
+  <h3>Coretrex Company Shares Management</h3>
+  <p class="muted">Manage shareholder access, purchases and dividends.</p>
+
+  <button class="btn" type="button"
+    onclick="loadAdminCoretrexShares()">
+    Load Shares Management
+  </button>
+
+  <div id="adminSharesMessage" class="muted"></div>
+
+  <h4>Shareholders and Access</h4>
+  <div id="adminSharesUsers"></div>
+
+  <h4>Pending Purchase Requests</h4>
+  <div id="adminSharesPurchases"></div>
+
+  <h4>Dividend Management</h4>
+  <input id="adminDividendTitle" placeholder="Dividend title">
+  <select id="adminDividendPeriod">
+    <option value="monthly">Monthly</option>
+    <option value="yearly">Yearly</option>
+    <option value="special">Special</option>
+  </select>
+  <input id="adminDividendPool" type="number"
+    min="0.01" step="0.01" placeholder="Total dividend pool (USD)">
+
+  <button class="btn" type="button"
+    onclick="adminCreateCoretrexDividend()">
+    Create Dividend Draft
+  </button>
+
+  <div id="adminSharesDividends"></div>
+</div>
+    
     <!-- ADMIN KYC REVIEW -->
 <div class="card">
 
