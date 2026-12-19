@@ -16343,6 +16343,7 @@ async function loadAdminCoretrexShares() {
       `;
     }).join("");
 
+    await loadAdminCoretrexShareApplications();
     await loadAdminCoretrexSharePurchases();
     await loadAdminCoretrexDividends();
     await loadAdminCoretrexShareRegister();
