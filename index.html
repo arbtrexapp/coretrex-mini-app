@@ -16286,6 +16286,7 @@ async function loadAdminCoretrexShares() {
     }).join("");
 
     await loadAdminCoretrexSharePurchases();
+    await loadAdminCoretrexDividends();
     message.textContent = "User access list loaded.";
 
   } catch (error) {
@@ -16372,6 +16373,115 @@ async function adminReviewCoretrexShare(requestId, approve) {
   } catch (error) {
     console.error(error);
     alert(error.message || "Unable to review purchase.");
+  }
+}
+
+// ADMIN: CREATE DIVIDEND DRAFT
+async function adminCreateCoretrexDividend() {
+  const title = document.getElementById("adminDividendTitle").value.trim();
+  const period = document.getElementById("adminDividendPeriod").value;
+  const pool = Number(document.getElementById("adminDividendPool").value);
+
+  if (!title || !Number.isFinite(pool) || pool <= 0) {
+    alert("Enter a dividend title and a valid amount.");
+    return;
+  }
+
+  if (!confirm("Create this dividend draft? It will not be paid until approved.")) return;
+
+  try {
+    const { error } = await supabaseClient.rpc(
+      "admin_create_coretrex_dividend",
+      {
+        p_title: title,
+        p_period: period,
+        p_total_pool: pool
+      }
+    );
+
+    if (error) throw error;
+
+    alert("Dividend draft created.");
+    document.getElementById("adminDividendTitle").value = "";
+    document.getElementById("adminDividendPool").value = "";
+
+    await loadAdminCoretrexDividends();
+
+  } catch (error) {
+    console.error(error);
+    alert(error.message || "Unable to create dividend draft.");
+  }
+}
+
+// ADMIN: VIEW AND MANAGE DIVIDENDS
+async function loadAdminCoretrexDividends() {
+  const output = document.getElementById("adminSharesDividends");
+
+  const { data, error } = await supabaseClient
+    .from("coretrex_share_dividends")
+    .select("id,title,period,total_pool,status,created_at")
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+
+  output.innerHTML = (data || []).map(item => `
+    <div class="card">
+      <b>${item.title}</b>
+      <p>${item.period} — ${money(item.total_pool)}</p>
+      <p>Status: ${item.status}</p>
+      ${item.status === "draft" ? `
+        <button class="btn"
+          onclick="adminApproveCoretrexDividend('${item.id}')">
+          Approve Dividend
+        </button>
+        <button class="btn"
+          onclick="adminCancelCoretrexDividend('${item.id}')">
+          Cancel Draft
+        </button>
+      ` : ""}
+    </div>
+  `).join("") || "No dividends created yet.";
+}
+
+// ADMIN: APPROVE DIVIDEND
+async function adminApproveCoretrexDividend(id) {
+  if (!confirm("Confirm legal authorization and funding before approving this dividend?")) return;
+
+  try {
+    const { error } = await supabaseClient.rpc(
+      "admin_approve_coretrex_dividend",
+      { p_dividend_id: id }
+    );
+
+    if (error) throw error;
+
+    alert("Dividend approved.");
+    await loadAdminCoretrexDividends();
+
+  } catch (error) {
+    console.error(error);
+    alert(error.message || "Unable to approve dividend.");
+  }
+}
+
+// ADMIN: CANCEL DIVIDEND
+async function adminCancelCoretrexDividend(id) {
+  if (!confirm("Cancel this dividend draft?")) return;
+
+  try {
+    const { error } = await supabaseClient.rpc(
+      "admin_cancel_coretrex_dividend",
+      { p_dividend_id: id }
+    );
+
+    if (error) throw error;
+
+    alert("Dividend draft cancelled.");
+    await loadAdminCoretrexDividends();
+
+  } catch (error) {
+    console.error(error);
+    alert(error.message || "Unable to cancel dividend.");
   }
 }
   
