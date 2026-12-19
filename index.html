@@ -16515,6 +16515,28 @@ async function adminCancelCoretrexDividend(id) {
     alert(error.message || "Unable to cancel dividend.");
   }
 }
+
+// TRANSFER SHARE DIVIDEND
+async function transferCoretrexShareDividend(earningId) {
+  if (!confirm("Transfer this approved dividend into your Coretrex Available Balance?")) return;
+
+  try {
+    const { error } = await supabaseClient.rpc(
+      "transfer_coretrex_share_dividend",
+      { p_earning_id: earningId }
+    );
+
+    if (error) throw error;
+
+    alert("Dividend transferred successfully to your Available Balance.");
+
+    await loadCoretrexSharesPage();
+
+  } catch (error) {
+    console.error("Dividend transfer failed:", error);
+    alert(error.message || "Unable to transfer dividend.");
+  }
+}
   
 </script>
     
