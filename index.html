@@ -16146,7 +16146,7 @@ async function loadCoretrexSharesPage() {
 
         supabaseClient
           .from("coretrex_share_dividend_earnings")
-          .select("amount,transferred_at")
+          .select("id,dividend_id,amount,transferred_at")
           .eq("user_id", currentUser.id)
       ]);
 
