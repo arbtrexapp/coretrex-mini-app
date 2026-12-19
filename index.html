@@ -3719,72 +3719,172 @@ onclick="showScreen('maintenanceFeeScreen'); loadMyMaintenanceFee();">
 
 </section>
 
-  <!-- CORETREX SHARES SCREEN -->
+  <!-- CORETREX SHARES SCREEN - DESIGN 2 -->
 <section id="sharesScreen" class="screen">
 
   <button class="back" type="button" data-screen="accountScreen">
     ← Back to Account
   </button>
 
-  <h2>Coretrex Company Shares</h2>
-  <p class="muted">
-    Company ownership and declared dividends. Returns are not guaranteed.
-  </p>
+  <div class="shares-v2">
 
-  <div class="card">
-    <h3>My Shareholding</h3>
-    <p class="muted">Ownership</p>
-    <h2 id="mySharesPercent">0%</h2>
+    <aside class="shares-v2-sidebar">
+      <div class="shares-v2-brand">◆ CORETREX</div>
+      <div class="muted" style="padding:0 10px 15px;font-size:11px">
+        SHAREHOLDER PORTAL
+      </div>
 
-    <p class="muted">Total Purchase Value</p>
-    <h3 id="mySharesValue">$0.00</h3>
+      <nav class="shares-v2-nav">
+        <button class="active" type="button"
+          onclick="document.getElementById('sharesOverview').scrollIntoView({behavior:'smooth'})">
+          ◈ My Shares
+        </button>
+        <button type="button"
+          onclick="document.getElementById('sharesBuy').scrollIntoView({behavior:'smooth'})">
+          ＋ Buy Shares
+        </button>
+        <button type="button"
+          onclick="document.getElementById('sharesDividends').scrollIntoView({behavior:'smooth'})">
+          ⇧ Dividends
+        </button>
+        <button type="button"
+          onclick="document.getElementById('sharesHistory').scrollIntoView({behavior:'smooth'})">
+          ▤ Share History
+        </button>
+      </nav>
+    </aside>
 
-    <p class="muted">Share Certificate</p>
-    <div id="mySharesCertificate">Not issued</div>
-  </div>
+    <div class="shares-v2-main">
 
-  <div class="card">
-    <h3>Purchase Company Shares</h3>
-    <p class="muted">Each 1% costs $5,000. Whole percentages only.</p>
+      <div id="sharesOverview">
+        <div class="label">CORETREX COMPANY</div>
+        <h2 style="margin:5px 0">Shareholder Dashboard</h2>
+        <p class="muted">
+          Monitor your company ownership and declared dividends.
+        </p>
 
-    <label for="sharesPurchasePercent">Select ownership percentage</label>
-    <select id="sharesPurchasePercent">
-      <option value="1">1% — $5,000</option>
-      <option value="2">2% — $10,000</option>
-      <option value="3">3% — $15,000</option>
-      <option value="4">4% — $20,000</option>
-      <option value="5">5% — $25,000</option>
-      <option value="10">10% — $50,000</option>
-      <option value="20">20% — $100,000</option>
-    </select>
+        <div class="shares-v2-stats">
+          <div class="shares-v2-card shares-v2-highlight">
+            <small>My Ownership</small>
+            <strong id="mySharesPercent">0%</strong>
+          </div>
 
-    <p class="muted">Official USDT TRC20 payment wallet</p>
-    <div style="word-break:break-all">
-      TLFM28HbiGBgMVdqug2M7pJRW4pDLfzUMH
+          <div class="shares-v2-card">
+            <small>Purchase Value</small>
+            <strong id="mySharesValue">$0.00</strong>
+          </div>
+
+          <div class="shares-v2-card">
+            <small>Certificate</small>
+            <strong id="mySharesCertificate">Not issued</strong>
+          </div>
+
+          <div class="shares-v2-card">
+            <small>Dividend Earnings</small>
+            <strong id="sharesDividendAvailable">$0.00</strong>
+          </div>
+        </div>
+
+        <div class="shares-v2-card">
+          <div class="label">COMPANY OWNERSHIP</div>
+          <h3 style="margin:8px 0">Your Stake in Coretrex</h3>
+          <p class="muted">
+            Your ownership percentage is based on shares formally
+            approved and recorded in the shareholder register.
+          </p>
+        </div>
+      </div>
+
+      <div id="sharesBuy" class="shares-v2-section shares-v2-card">
+        <div class="label">BECOME A SHAREHOLDER</div>
+        <h3>Purchase Company Shares</h3>
+        <p class="muted">
+          Each 1% ownership costs $5,000. Whole percentages only.
+        </p>
+
+        <label for="sharesPurchasePercent">
+          Select ownership percentage
+        </label>
+
+        <select id="sharesPurchasePercent">
+          <option value="1">1% — $5,000</option>
+          <option value="2">2% — $10,000</option>
+          <option value="3">3% — $15,000</option>
+          <option value="4">4% — $20,000</option>
+          <option value="5">5% — $25,000</option>
+          <option value="10">10% — $50,000</option>
+          <option value="20">20% — $100,000</option>
+        </select>
+
+        <div class="shares-v2-card" style="margin-top:15px">
+          <small>OFFICIAL USDT TRC20 PAYMENT ADDRESS</small>
+          <p style="word-break:break-all;margin-bottom:10px">
+            TLFM28HbiGBgMVdqug2M7pJRW4pDLfzUMH
+          </p>
+        </div>
+
+        <label for="sharesPaymentReference">
+          Transaction Hash / TXID
+        </label>
+        <input id="sharesPaymentReference"
+          placeholder="Enter your payment transaction hash">
+
+        <button class="btn" type="button"
+          onclick="submitCoretrexSharePurchase()"
+          style="margin-top:14px">
+          Submit Purchase Request
+        </button>
+
+        <p id="sharesPurchaseMessage" class="muted"></p>
+
+        <p class="muted" style="font-size:11px">
+          Share issuance is subject to independent payment verification
+          and company approval. Submitting a request does not itself
+          establish ownership.
+        </p>
+      </div>
+
+      <div id="sharesDividends"
+        class="shares-v2-section shares-v2-card">
+        <div class="label">SHAREHOLDER BENEFITS</div>
+        <h3>My Dividend Earnings</h3>
+        <p class="muted">
+          View declared dividend allocations and transfer eligible
+          earnings to your Coretrex Available Balance.
+        </p>
+        <div id="sharesDividendHistory"></div>
+      </div>
+
+      <div id="sharesHistory"
+        class="shares-v2-section shares-v2-card">
+        <div class="label">ACCOUNT RECORDS</div>
+        <h3>My Purchase Requests</h3>
+        <div id="sharesPurchaseHistory"></div>
+      </div>
+
+      <div class="shares-v2-features">
+        <div class="shares-v2-card">
+          <strong>Ownership</strong>
+          <small>Approved shareholding records</small>
+        </div>
+        <div class="shares-v2-card">
+          <strong>Transparency</strong>
+          <small>Purchase and dividend history</small>
+        </div>
+        <div class="shares-v2-card">
+          <strong>Records</strong>
+          <small>Share certificate information</small>
+        </div>
+      </div>
+
+      <p class="muted" style="font-size:11px;margin-top:18px">
+        Dividends are not guaranteed. They depend on company profits,
+        legally distributable funds and an approved dividend declaration.
+        Share values may rise or fall.
+      </p>
+
     </div>
-
-    <input id="sharesPaymentReference"
-      placeholder="USDT TRC20 transaction hash">
-
-    <button class="btn" type="button"
-      onclick="submitCoretrexSharePurchase()">
-      Submit Purchase Request
-    </button>
-
-    <p id="sharesPurchaseMessage" class="muted"></p>
   </div>
-
-  <div class="card">
-    <h3>My Dividend Earnings</h3>
-    <div id="sharesDividendAvailable">$0.00</div>
-    <div id="sharesDividendHistory"></div>
-  </div>
-
-  <div class="card">
-    <h3>My Purchase Requests</h3>
-    <div id="sharesPurchaseHistory"></div>
-  </div>
-
 </section>
 
 <!-- MAINTENANCE FEE USER PAGE -->
