@@ -16124,6 +16124,74 @@ async function openCoretrexShares() {
     alert("Unable to verify Shares access. Please try again.");
   }
 }
+// LOAD MY CORETREX SHARES
+async function loadCoretrexSharesPage() {
+  if (!currentUser) return;
+
+  try {
+    const [holdingResult, requestsResult, earningsResult] =
+      await Promise.all([
+        supabaseClient
+          .from("coretrex_shareholdings")
+          .select("ownership_percent,total_purchase_value,certificate_number")
+          .eq("user_id", currentUser.id)
+          .maybeSingle(),
+
+        supabaseClient
+          .from("coretrex_share_purchase_requests")
+          .select("ownership_percent,purchase_amount,status,created_at")
+          .eq("user_id", currentUser.id)
+          .order("created_at", { ascending: false }),
+
+        supabaseClient
+          .from("coretrex_share_dividend_earnings")
+          .select("amount,transferred_at")
+          .eq("user_id", currentUser.id)
+      ]);
+
+    if (holdingResult.error) throw holdingResult.error;
+    if (requestsResult.error) throw requestsResult.error;
+    if (earningsResult.error) throw earningsResult.error;
+
+    const holding = holdingResult.data;
+
+    document.getElementById("mySharesPercent").textContent =
+      (holding?.ownership_percent || 0) + "%";
+
+    document.getElementById("mySharesValue").textContent =
+      money(holding?.total_purchase_value || 0);
+
+    document.getElementById("mySharesCertificate").textContent =
+      holding?.certificate_number || "Not issued";
+
+    const earnings = earningsResult.data || [];
+    const available = earnings
+      .filter(item => !item.transferred_at)
+      .reduce((sum, item) => sum + Number(item.amount || 0), 0);
+
+    document.getElementById("sharesDividendAvailable").textContent =
+      money(available) + " awaiting transfer";
+
+    document.getElementById("sharesDividendHistory").textContent =
+      earnings.length + " dividend record(s)";
+
+    const history = requestsResult.data || [];
+
+    document.getElementById("sharesPurchaseHistory").innerHTML =
+      history.length
+        ? history.map(item =>
+            `<div class="card">
+              ${item.ownership_percent}% — ${money(item.purchase_amount)}
+              <br>Status: ${item.status}
+            </div>`
+          ).join("")
+        : "No purchase requests yet.";
+
+  } catch (error) {
+    console.error("Shares page loading failed:", error);
+    alert("Unable to load your Shares information.");
+  }
+}
   
 </script>
     
