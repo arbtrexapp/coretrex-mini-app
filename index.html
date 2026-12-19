@@ -16355,6 +16355,18 @@ async function loadAdminCoretrexShareRegister() {
     });
 
     const holdings = holdingsResult.data || [];
+    const totalIssued = holdings.reduce(
+  (sum, item) => sum + Number(item.ownership_percent || 0),
+  0
+);
+
+const remaining = Math.max(0, 100 - totalIssued);
+
+output.innerHTML =
+  `<div class="card">
+    <b>Total ownership issued: ${totalIssued}%</b>
+    <p>Remaining ownership: ${remaining}%</p>
+  </div>`;
 
     output.innerHTML = holdings.length
       ? holdings.map(item => {
