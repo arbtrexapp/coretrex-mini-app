@@ -3547,6 +3547,74 @@ onclick="showScreen('maintenanceFeeScreen'); loadMyMaintenanceFee();">
 
 </section>
 
+  <!-- CORETREX SHARES SCREEN -->
+<section id="sharesScreen" class="screen">
+
+  <button class="back" type="button" data-screen="accountScreen">
+    ← Back to Account
+  </button>
+
+  <h2>Coretrex Company Shares</h2>
+  <p class="muted">
+    Company ownership and declared dividends. Returns are not guaranteed.
+  </p>
+
+  <div class="card">
+    <h3>My Shareholding</h3>
+    <p class="muted">Ownership</p>
+    <h2 id="mySharesPercent">0%</h2>
+
+    <p class="muted">Total Purchase Value</p>
+    <h3 id="mySharesValue">$0.00</h3>
+
+    <p class="muted">Share Certificate</p>
+    <div id="mySharesCertificate">Not issued</div>
+  </div>
+
+  <div class="card">
+    <h3>Purchase Company Shares</h3>
+    <p class="muted">Each 1% costs $5,000. Whole percentages only.</p>
+
+    <label for="sharesPurchasePercent">Select ownership percentage</label>
+    <select id="sharesPurchasePercent">
+      <option value="1">1% — $5,000</option>
+      <option value="2">2% — $10,000</option>
+      <option value="3">3% — $15,000</option>
+      <option value="4">4% — $20,000</option>
+      <option value="5">5% — $25,000</option>
+      <option value="10">10% — $50,000</option>
+      <option value="20">20% — $100,000</option>
+    </select>
+
+    <p class="muted">Official USDT TRC20 payment wallet</p>
+    <div style="word-break:break-all">
+      TLFM28HbiGBgMVdqug2M7pJRW4pDLfzUMH
+    </div>
+
+    <input id="sharesPaymentReference"
+      placeholder="USDT TRC20 transaction hash">
+
+    <button class="btn" type="button"
+      onclick="submitCoretrexSharePurchase()">
+      Submit Purchase Request
+    </button>
+
+    <p id="sharesPurchaseMessage" class="muted"></p>
+  </div>
+
+  <div class="card">
+    <h3>My Dividend Earnings</h3>
+    <div id="sharesDividendAvailable">$0.00</div>
+    <div id="sharesDividendHistory"></div>
+  </div>
+
+  <div class="card">
+    <h3>My Purchase Requests</h3>
+    <div id="sharesPurchaseHistory"></div>
+  </div>
+
+</section>
+
 <!-- MAINTENANCE FEE USER PAGE -->
 <section id="maintenanceFeeScreen" class="screen">
 
