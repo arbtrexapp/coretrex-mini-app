@@ -16239,6 +16239,82 @@ async function submitCoretrexSharePurchase() {
       error.message || "Unable to submit purchase request.";
   }
 }
+
+  // ADMIN: LOAD SHARE ACCESS LIST
+async function loadAdminCoretrexShares() {
+  const output = document.getElementById("adminSharesUsers");
+  const message = document.getElementById("adminSharesMessage");
+
+  message.textContent = "Loading users...";
+
+  try {
+    const [usersResult, accessResult] = await Promise.all([
+      supabaseClient.from("profiles")
+        .select("id,full_name,email"),
+
+      supabaseClient.from("coretrex_shares_access")
+        .select("user_id,is_enabled")
+    ]);
+
+    if (usersResult.error) throw usersResult.error;
+    if (accessResult.error) throw accessResult.error;
+
+    const accessMap = {};
+    (accessResult.data || []).forEach(item => {
+      accessMap[item.user_id] = item.is_enabled;
+    });
+
+    output.innerHTML = (usersResult.data || []).map(user => {
+      const enabled = accessMap[user.id] === true;
+      const name = String(user.full_name || user.email || "User")
+        .replace(/[&<>"']/g, c => ({
+          "&":"&amp;", "<":"&lt;", ">":"&gt;",
+          '"':"&quot;", "'":"&#39;"
+        })[c]);
+
+      return `
+        <div class="card">
+          <b>${name}</b>
+          <p>${user.email || ""}</p>
+          <p>Shares access: ${enabled ? "Enabled" : "Disabled"}</p>
+          <button class="btn" type="button"
+            onclick="adminChangeSharesAccess('${user.id}',${!enabled})">
+            ${enabled ? "Disable Shares" : "Enable Shares"}
+          </button>
+        </div>
+      `;
+    }).join("");
+
+    message.textContent = "User access list loaded.";
+
+  } catch (error) {
+    console.error(error);
+    message.textContent = error.message || "Unable to load users.";
+  }
+}
+
+// ADMIN: CHANGE ONE USER'S ACCESS
+async function adminChangeSharesAccess(userId, enabled) {
+  try {
+    const { error } = await supabaseClient.rpc(
+      "admin_set_shares_access",
+      {
+        p_user_id: userId,
+        p_enabled: enabled
+      }
+    );
+
+    if (error) throw error;
+
+    alert("Shares access updated successfully.");
+    await loadAdminCoretrexShares();
+
+  } catch (error) {
+    console.error(error);
+    alert(error.message || "Unable to update Shares access.");
+  }
+}
+  
 </script>
     
   </div>
