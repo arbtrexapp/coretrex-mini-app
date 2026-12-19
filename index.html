@@ -16564,7 +16564,7 @@ async function loadAdminCoretrexDividends() {
 
   const { data, error } = await supabaseClient
     .from("coretrex_share_dividends")
-    .select("id,title,period,total_pool,status,created_at")
+    .select("id,title,dividend_period,total_pool,status,created_at")
     .order("created_at", { ascending: false });
 
   if (error) throw error;
@@ -16572,7 +16572,7 @@ async function loadAdminCoretrexDividends() {
   output.innerHTML = (data || []).map(item => `
     <div class="card">
       <b>${item.title}</b>
-      <p>${item.period} — ${money(item.total_pool)}</p>
+      <p>${item.dividend_period} — ${money(item.total_pool)}</p>
       <p>Status: ${item.status}</p>
       ${item.status === "draft" ? `
         <button class="btn"
