@@ -16285,12 +16285,11 @@ async function loadAdminCoretrexShares() {
 
   try {
     const [usersResult, accessResult] = await Promise.all([
-      supabaseClient.from("profiles")
-        .select("id,full_name,email"),
+  supabaseClient.rpc("get_admin_coretrex_share_users"),
 
-      supabaseClient.from("coretrex_shares_access")
-        .select("user_id,is_enabled")
-    ]);
+  supabaseClient.from("coretrex_shares_access")
+    .select("user_id,is_enabled")
+]);
 
     if (usersResult.error) throw usersResult.error;
     if (accessResult.error) throw accessResult.error;
