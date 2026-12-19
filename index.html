@@ -16324,6 +16324,7 @@ async function loadAdminCoretrexShares() {
     await loadAdminCoretrexSharePurchases();
     await loadAdminCoretrexDividends();
     await loadAdminCoretrexShareRegister();
+    await loadAdminCoretrexShareAccessLogs();
     message.textContent = "User access list loaded.";
 
   } catch (error) {
