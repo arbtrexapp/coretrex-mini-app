@@ -16739,6 +16739,52 @@ async function loadCoretrexSharesAccess() {
     if (status) status.textContent = "Unable to check application status. Please try again.";
   }
 }
+  async function submitCoretrexShareApplication() {
+  const status = document.getElementById("shareApplicationStatus");
+  const button = document.getElementById("shareApplicationButton");
+
+  if (!currentUser) {
+    status.textContent = "Please log in first.";
+    return;
+  }
+
+  button.disabled = true;
+  status.textContent = "Submitting your application...";
+
+  try {
+    const { data: kyc, error: kycError } = await supabaseClient
+      .from("kyc_submissions")
+      .select("id")
+      .eq("user_id", currentUser.id)
+      .eq("status", "approved")
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (kycError) throw kycError;
+    if (!kyc) throw new Error("Your KYC documents must be approved first.");
+
+    const { error } = await supabaseClient
+      .from("coretrex_share_applications")
+      .insert({
+        user_id: currentUser.id,
+        kyc_submission_id: kyc.id,
+        status: "pending"
+      });
+
+    if (error) throw error;
+
+    status.textContent = "Application submitted successfully. The company will review your application.";
+    button.textContent = "Application Pending";
+
+    await loadCoretrexSharesAccess();
+
+  } catch (error) {
+    console.error("Shareholder application failed:", error);
+    status.textContent = error.message || "Unable to submit your application.";
+    button.disabled = false;
+  }
+}
   
 </script>
     
