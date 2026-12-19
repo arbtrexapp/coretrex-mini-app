@@ -1651,6 +1651,156 @@ button.history-item:last-child {
   }
 }
 
+    /* CORETREX SHARES - DESIGN 2 */
+.shares-v2 {
+  display: grid;
+  grid-template-columns: 220px minmax(0,1fr);
+  gap: 22px;
+  color: #f4f7fb;
+}
+
+.shares-v2-sidebar {
+  background: #0b1515;
+  border: 1px solid #1b302b;
+  border-radius: 15px;
+  padding: 20px 14px;
+}
+
+.shares-v2-brand {
+  color: #45e69b;
+  font-size: 20px;
+  font-weight: 800;
+  padding: 8px 10px 25px;
+}
+
+.shares-v2-nav {
+  display: grid;
+  gap: 8px;
+}
+
+.shares-v2-nav button {
+  background: transparent;
+  color: #aebdb8;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  padding: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.shares-v2-nav button.active,
+.shares-v2-nav button:hover {
+  background: #103b2b;
+  border-color: #176b48;
+  color: #45e69b;
+}
+
+.shares-v2-main {
+  min-width: 0;
+}
+
+.shares-v2-stats {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.shares-v2-card {
+  background: #101c1c;
+  border: 1px solid #20342f;
+  border-radius: 13px;
+  padding: 17px;
+  min-width: 0;
+}
+
+.shares-v2-card small {
+  color: #9aaba5;
+}
+
+.shares-v2-card strong {
+  display: block;
+  color: #f4f7fb;
+  font-size: 20px;
+  margin-top: 9px;
+  overflow-wrap: anywhere;
+}
+
+.shares-v2-highlight {
+  background: linear-gradient(135deg,#064c32,#10251e);
+  border-color: #176b48;
+}
+
+.shares-v2-section {
+  margin-top: 18px;
+}
+
+.shares-v2-section h3 {
+  margin-bottom: 14px;
+}
+
+.shares-v2-options {
+  display: grid;
+  grid-template-columns: repeat(5,minmax(0,1fr));
+  gap: 10px;
+}
+
+.shares-v2-option {
+  background: #101c1c;
+  border: 1px solid #2a4039;
+  border-radius: 10px;
+  color: white;
+  padding: 14px 6px;
+  cursor: pointer;
+}
+
+.shares-v2-option.active {
+  border-color: #20c879;
+  background: #103b2b;
+  color: #45e69b;
+}
+
+.shares-v2-features {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+
+@media(max-width:700px) {
+  .shares-v2 {
+    grid-template-columns: 1fr;
+  }
+
+  .shares-v2-sidebar {
+    padding: 12px;
+  }
+
+  .shares-v2-brand {
+    padding: 5px 8px 12px;
+  }
+
+  .shares-v2-nav {
+    display: flex;
+    overflow-x: auto;
+  }
+
+  .shares-v2-nav button {
+    white-space: nowrap;
+  }
+
+  .shares-v2-stats {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+
+  .shares-v2-options {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+  }
+
+  .shares-v2-features {
+    grid-template-columns: 1fr;
+  }
+}
 
   </style>
 </head>
