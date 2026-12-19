@@ -16193,7 +16193,52 @@ async function loadCoretrexSharesPage() {
     alert("Unable to load your Shares information.");
   }
 }
-  
+
+  // SUBMIT CORETREX SHARE PURCHASE
+async function submitCoretrexSharePurchase() {
+  const percent = Number(
+    document.getElementById("sharesPurchasePercent").value
+  );
+
+  const reference = document.getElementById(
+    "sharesPaymentReference"
+  ).value.trim();
+
+  const message = document.getElementById(
+    "sharesPurchaseMessage"
+  );
+
+  if (!reference) {
+    message.textContent = "Enter your USDT TRC20 transaction hash.";
+    return;
+  }
+
+  message.textContent = "Submitting purchase request...";
+
+  try {
+    const { error } = await supabaseClient.rpc(
+      "create_coretrex_share_purchase",
+      {
+        p_ownership_percent: percent,
+        p_payment_reference: reference
+      }
+    );
+
+    if (error) throw error;
+
+    message.textContent =
+      "Request submitted. Admin verification is pending.";
+
+    document.getElementById("sharesPaymentReference").value = "";
+
+    await loadCoretrexSharesPage();
+
+  } catch (error) {
+    console.error("Share purchase submission failed:", error);
+    message.textContent =
+      error.message || "Unable to submit purchase request.";
+  }
+}
 </script>
     
   </div>
