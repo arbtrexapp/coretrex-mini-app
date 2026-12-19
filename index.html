@@ -16094,7 +16094,36 @@ window.loadTradeMarket = loadTradeMarket;
   });
 })();
 
+// CORETREX SHARES ACCESS
+async function openCoretrexShares() {
+  const message = document.getElementById("sharesPurchaseMessage");
 
+  if (!currentUser) {
+    if (message) message.textContent = "Please log in first.";
+    return;
+  }
+
+  try {
+    const { data, error } = await supabaseClient
+      .from("coretrex_shares_access")
+      .select("is_enabled")
+      .eq("user_id", currentUser.id)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (!data || data.is_enabled !== true) {
+      alert("Shares access has not been enabled for your account. Please contact support.");
+      return;
+    }
+
+    showScreen("sharesScreen");
+
+  } catch (error) {
+    console.error("Shares access check failed:", error);
+    alert("Unable to verify Shares access. Please try again.");
+  }
+}
   
 </script>
     
