@@ -16581,6 +16581,13 @@ async function loadCoretrexSharesPage() {
 
     document.getElementById("mySharesCertificate").textContent =
       holding?.certificate_number || "Not issued";
+        const certificateButton =
+      document.getElementById("downloadSharesCertificate");
+
+    if (certificateButton) {
+      certificateButton.style.display =
+        holding?.certificate_number ? "inline-block" : "none";
+    }
 
         const earnings = earningsResult.data || [];
 
