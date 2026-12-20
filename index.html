@@ -17331,6 +17331,129 @@ async function loadCoretrexSharesAccess() {
     button.disabled = false;
   }
 }
+// DOWNLOAD OFFICIAL CORETREX SHARE CERTIFICATE
+async function downloadCoretrexShareCertificate() {
+  try {
+    if (!currentUser) {
+      throw new Error("Please log in first.");
+    }
+
+    if (!window.jspdf || !window.jspdf.jsPDF) {
+      throw new Error("Certificate generator is still loading. Please try again.");
+    }
+
+    const { data: holding, error: holdingError } =
+      await supabaseClient
+        .from("coretrex_shareholdings")
+        .select("ownership_percent,total_purchase_value,certificate_number,issued_at")
+        .eq("user_id", currentUser.id)
+        .maybeSingle();
+
+    if (holdingError) throw holdingError;
+
+    if (!holding || !holding.certificate_number) {
+      throw new Error("No approved share certificate has been issued.");
+    }
+
+    const { data: profile, error: profileError } =
+      await supabaseClient
+        .from("profiles")
+        .select("full_name")
+        .eq("id", currentUser.id)
+        .maybeSingle();
+
+    if (profileError) throw profileError;
+
+    const shareholderName =
+      profile?.full_name || "Shareholder";
+
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({
+      orientation: "landscape",
+      unit: "mm",
+      format: "a4"
+    });
+
+    const issueDate = holding.issued_at
+      ? new Date(holding.issued_at).toLocaleDateString()
+      : new Date().toLocaleDateString();
+
+    pdf.setFillColor(8, 20, 17);
+    pdf.rect(0, 0, 297, 210, "F");
+
+    pdf.setDrawColor(69, 230, 155);
+    pdf.setLineWidth(2);
+    pdf.rect(10, 10, 277, 190);
+
+    pdf.setTextColor(69, 230, 155);
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(27);
+    pdf.text("CORETREX", 148.5, 38, { align: "center" });
+
+    pdf.setFontSize(20);
+    pdf.text("CERTIFICATE OF SHARE OWNERSHIP", 148.5, 57, {
+      align: "center"
+    });
+
+    pdf.setTextColor(235, 245, 239);
+    pdf.setFont("helvetica", "normal");
+    pdf.setFontSize(13);
+    pdf.text("This certifies that", 148.5, 78, {
+      align: "center"
+    });
+
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(25);
+    pdf.text(shareholderName, 148.5, 96, {
+      align: "center",
+      maxWidth: 240
+    });
+
+    pdf.setFont("helvetica", "normal");
+    pdf.setFontSize(13);
+    pdf.text("is recorded in the Coretrex shareholder register as holding", 148.5, 112, {
+      align: "center"
+    });
+
+    pdf.setTextColor(69, 230, 155);
+    pdf.setFont("helvetica", "bold");
+    pdf.setFontSize(24);
+    pdf.text(
+      Number(holding.ownership_percent).toFixed(holding.ownership_percent % 1 ? 2 : 0) + "% OWNERSHIP",
+      148.5,
+      130,
+      { align: "center" }
+    );
+
+    pdf.setTextColor(235, 245, 239);
+    pdf.setFont("helvetica", "normal");
+    pdf.setFontSize(12);
+    pdf.text("Certificate Number: " + holding.certificate_number, 148.5, 148, {
+      align: "center"
+    });
+    pdf.text("Recorded Purchase Value: " + Number(holding.total_purchase_value).toLocaleString("en-US", {
+      style: "currency",
+      currency: "USD"
+    }), 148.5, 158, { align: "center" });
+    pdf.text("Issue Date: " + issueDate, 148.5, 168, {
+      align: "center"
+    });
+
+    pdf.setFontSize(9);
+    pdf.text(
+      "Subject to the company's constitutional documents and applicable law.",
+      148.5,
+      185,
+      { align: "center" }
+    );
+
+    pdf.save("Coretrex-Share-Certificate-" + holding.certificate_number + ".pdf");
+
+  } catch (error) {
+    console.error("Certificate download failed:", error);
+    alert(error.message || "Unable to generate certificate.");
+  }
+}
   
 </script>
     
