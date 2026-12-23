@@ -1900,6 +1900,177 @@ button.history-item:last-child {
   }
 }
 
+    
+/* =====================================
+   CORETREX PREMIUM EMERALD V2
+   GLOBAL DESIGN UPGRADE
+===================================== */
+
+:root {
+  --ctx-bg: #050b09;
+  --ctx-panel: #0b1512;
+  --ctx-card: #101d18;
+  --ctx-border: #20382e;
+  --ctx-green: #00b86b;
+  --ctx-light: #45e69b;
+  --ctx-text: #f2faf5;
+  --ctx-muted: #91a69a;
+}
+
+/* GLOBAL BACKGROUND */
+
+body {
+  background: var(--ctx-bg) !important;
+  color: var(--ctx-text);
+}
+
+main, section {
+  color: var(--ctx-text);
+}
+
+/* PREMIUM CARDS */
+
+.card,
+.account-section,
+.stat-card,
+.dashboard-card,
+.panel,
+.modal-content {
+  background: linear-gradient(145deg, #101d18, #09120f) !important;
+  border: 1px solid var(--ctx-border) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 8px 28px rgba(0,0,0,.22);
+}
+
+/* PREMIUM BUTTONS */
+
+button,
+.btn {
+  border-radius: 10px;
+  transition: .2s ease;
+}
+
+.btn-primary,
+button.primary,
+button.active {
+  background: linear-gradient(135deg, #00b86b, #087c4c) !important;
+  color: #ffffff !important;
+  border: 1px solid #27d88b !important;
+}
+
+button:hover,
+.btn:hover {
+  filter: brightness(1.13);
+}
+
+/* INPUTS */
+
+input,
+select,
+textarea {
+  background: #08130e !important;
+  color: var(--ctx-text) !important;
+  border: 1px solid #294638 !important;
+  border-radius: 10px !important;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--ctx-light) !important;
+  outline: none;
+}
+
+/* HEADINGS AND TEXT */
+
+h1, h2, h3, h4, strong {
+  color: var(--ctx-text);
+}
+
+.muted,
+small,
+.subtitle {
+  color: var(--ctx-muted);
+}
+
+/* TABLES - ADMIN AND USER */
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--ctx-text);
+}
+
+th {
+  background: #10251b;
+  color: var(--ctx-light);
+}
+
+td, th {
+  border-bottom: 1px solid var(--ctx-border);
+  padding: 11px 9px;
+}
+
+/* NAVIGATION */
+
+.bottom,
+nav,
+.sidebar,
+.topbar {
+  background: #08120e !important;
+  border-color: var(--ctx-border) !important;
+}
+
+/* LIVE CHAT */
+
+.chat-container,
+.chat-window,
+.chat-messages {
+  background: #08130e !important;
+  border-color: var(--ctx-border) !important;
+}
+
+.chat-message,
+.message-bubble {
+  border-radius: 14px !important;
+}
+
+.chat-message.sent,
+.message-bubble.sent {
+  background: #075b39 !important;
+  color: white !important;
+}
+
+.chat-message.received,
+.message-bubble.received {
+  background: #14251c !important;
+  color: white !important;
+}
+
+/* MOBILE RESPONSIVENESS */
+
+* {
+  box-sizing: border-box;
+}
+
+@media(max-width:600px) {
+  .card,
+  .account-section,
+  .panel {
+    border-radius: 12px !important;
+  }
+
+  table {
+    font-size: 12px;
+  }
+
+  button,
+  .btn {
+    max-width: 100%;
+  }
+}
+
+
   </style>
 </head>
 
