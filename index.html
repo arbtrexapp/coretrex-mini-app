@@ -2266,6 +2266,70 @@ th, td {
   </div>
 </div>
 
+  
+<div id="activationScreen" class="auth hidden">
+  <div class="auth-box">
+    <div class="logo">C</div>
+    <div class="auth-title">Coretrex</div>
+    <div class="eyebrow">ACCOUNT ACTIVATION</div>
+
+    <div class="card" style="margin-top:25px">
+      <h3>Activate Your Account</h3>
+      <p class="muted">
+        A separate $275 USDT TRC20 activation deposit is required.
+      </p>
+
+      <button class="btn" id="requestActivationBtn" type="button">
+        Request Activation Code
+      </button>
+
+      <div id="activationDepositPanel" class="hidden">
+        <div class="notice warning" style="margin-top:18px">
+          Send exactly $275 USDT using the TRC20 network.
+        </div>
+
+        <div class="field">
+          <label class="label">Company USDT TRC20 Wallet</label>
+          <div id="activationWalletAddress"
+            style="word-break:break-all;padding:12px;background:#10271f;border-radius:8px">
+            TLFM28HbiGBgMVdqug2M7pJRW4pDLfzUMH
+          </div>
+          <button class="btn secondary" id="copyActivationWalletBtn" type="button">
+            Copy Wallet Address
+          </button>
+        </div>
+
+        <div class="field">
+          <label class="label">Transaction Hash / TXID</label>
+          <input id="activationTxid" type="text"
+            placeholder="Paste your transaction hash">
+        </div>
+
+        <button class="btn" id="submitActivationDepositBtn" type="button">
+          Submit Activation Deposit
+        </button>
+      </div>
+
+      <div id="activationCodePanel" class="hidden">
+        <p class="muted">
+          Enter the 8-digit code sent to your registered email.
+        </p>
+        <div class="field">
+          <label class="label">Activation Code</label>
+          <input id="activationCodeInput" type="text"
+            inputmode="numeric" maxlength="8"
+            placeholder="Enter 8-digit code">
+        </div>
+        <button class="btn" id="verifyActivationBtn" type="button">
+          Activate Account
+        </button>
+      </div>
+
+      <p id="activationMessage" class="muted"></p>
+    </div>
+  </div>
+</div>
+  
 <div id="app" class="app hidden">
 
 <!-- PROMOTIONAL OFFER SCREEN -->
