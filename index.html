@@ -6853,6 +6853,165 @@ $("saveWithdrawalWalletBtn").onclick = async () => {
 };
 
 
+async function loadCoretrexActivationStatus() {
+  const { data, error } = await supabaseClient.functions.invoke(
+    "coretrex-activation-code",
+    { body: { action: "status" } }
+  );
+
+  if (error) throw error;
+  if (!data || data.success !== true) {
+    throw new Error(data?.error || "Unable to check activation.");
+  }
+
+  return data;
+}
+
+function showCoretrexActivationScreen(message) {
+  $("authScreen").classList.add("hidden");
+  $("app").classList.add("hidden");
+  $("activationScreen").classList.remove("hidden");
+  $("activationMessage").textContent = message || "";
+}
+
+$("requestActivationBtn").onclick = async () => {
+  const button = $("requestActivationBtn");
+  const message = $("activationMessage");
+
+  button.disabled = true;
+  message.textContent = "Checking your activation status...";
+
+  try {
+    const status = await loadCoretrexActivationStatus();
+
+    if (status.activated) {
+      message.textContent = "Your account is already activated. Please log in again.";
+      return;
+    }
+
+    if (status.depositStatus === "pending") {
+      $("activationDepositPanel").classList.add("hidden");
+      message.textContent = "Your activation deposit is awaiting admin review.";
+      return;
+    }
+
+    if (status.eligible) {
+      message.textContent = "Deposit approved. Sending your email code...";
+
+      const { data, error } = await supabaseClient.functions.invoke(
+        "coretrex-activation-code",
+        { body: { action: "request" } }
+      );
+
+      if (error) throw error;
+      if (!data?.success) {
+        throw new Error(data?.error || "Unable to send activation code.");
+      }
+
+      $("activationDepositPanel").classList.add("hidden");
+      $("activationCodePanel").classList.remove("hidden");
+      message.textContent = data.message;
+      return;
+    }
+
+    $("activationCodePanel").classList.add("hidden");
+    $("activationDepositPanel").classList.remove("hidden");
+
+    message.textContent = status.depositStatus === "declined"
+      ? "Your previous request was declined. You may submit a new activation deposit."
+      : "Send exactly $275 USDT through TRC20, then submit your TXID.";
+
+  } catch (error) {
+    message.textContent = error.message || "Unable to check activation.";
+  } finally {
+    button.disabled = false;
+  }
+};
+
+$("copyActivationWalletBtn").onclick = async () => {
+  const address = $("activationWalletAddress").textContent.trim();
+
+  try {
+    await navigator.clipboard.writeText(address);
+    $("activationMessage").textContent = "Wallet address copied.";
+  } catch {
+    $("activationMessage").textContent =
+      "Please copy the wallet address manually.";
+  }
+};
+
+$("submitActivationDepositBtn").onclick = async () => {
+  const button = $("submitActivationDepositBtn");
+  const message = $("activationMessage");
+  const txid = $("activationTxid").value.trim();
+
+  if (!/^[a-fA-F0-9]{64}$/.test(txid)) {
+    message.textContent = "Enter a valid 64-character transaction hash.";
+    return;
+  }
+
+  button.disabled = true;
+  message.textContent = "Submitting activation deposit...";
+
+  try {
+    const { data, error } = await supabaseClient.rpc(
+      "coretrex_submit_activation_deposit",
+      { p_txid: txid }
+    );
+
+    if (error) throw error;
+
+    $("activationDepositPanel").classList.add("hidden");
+    $("activationTxid").value = "";
+    message.textContent =
+      "Deposit submitted successfully. Please wait for admin verification.";
+
+  } catch (error) {
+    message.textContent = error.message || "Deposit submission failed.";
+  } finally {
+    button.disabled = false;
+  }
+};
+
+$("verifyActivationBtn").onclick = async () => {
+  const button = $("verifyActivationBtn");
+  const message = $("activationMessage");
+  const code = $("activationCodeInput").value.trim();
+
+  if (!/^\d{8}$/.test(code)) {
+    message.textContent = "Enter your 8-digit activation code.";
+    return;
+  }
+
+  button.disabled = true;
+  message.textContent = "Verifying activation code...";
+
+  try {
+    const { data, error } = await supabaseClient.functions.invoke(
+      "coretrex-activation-code",
+      { body: { action: "verify", code } }
+    );
+
+    if (error) throw error;
+
+    if (!data?.success || !data?.activated) {
+      throw new Error(data?.error || "Invalid or expired activation code.");
+    }
+
+    $("activationCodeInput").value = "";
+    $("activationScreen").classList.add("hidden");
+    message.textContent = "Account activated successfully.";
+
+    await openApp();
+
+  } catch (error) {
+    message.textContent = error.message || "Code verification failed.";
+  } finally {
+    button.disabled = false;
+  }
+};
+
+  
 async function openApp() {
 
   $("authScreen")
