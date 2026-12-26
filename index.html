@@ -7016,11 +7016,20 @@ async function openApp() {
       const activationStatus = await loadCoretrexActivationStatus();
 
       if (!activationStatus.activated) {
-        showCoretrexActivationScreen(
-          "Your account requires activation before you can continue."
-        );
-        return;
-      }
+  showCoretrexActivationScreen(
+    activationStatus.codeSent
+      ? "Your deposit has been approved. Your activation code has been sent to your registered email."
+      : "Your account requires activation before you can continue."
+  );
+
+  if (activationStatus.codeSent) {
+    $("activationDepositPanel").classList.add("hidden");
+    $("activationCodePanel").classList.remove("hidden");
+    $("requestActivationBtn").classList.add("hidden");
+  }
+
+  return;
+}
 
       $("activationScreen").classList.add("hidden");
 
@@ -11683,13 +11692,24 @@ async function reviewCoretrexActivation(requestId, decision) {
     );
 
     if (error) throw error;
-
-    alert(
-      approving
-        ? "Activation deposit approved and credited. The user can now request their email activation code."
-        : "Activation deposit declined."
+    if (approving) {
+  const { data: mailData, error: mailError } =
+    await supabaseClient.functions.invoke(
+      "coretrex-activation-code",
+      { body: { action: "admin_send", request_id: requestId } }
     );
 
+  if (mailError) throw mailError;
+  if (!mailData?.success) {
+    throw new Error(mailData?.error || "Email delivery failed.");
+  }
+}
+
+    alert(
+  approving
+    ? "Deposit approved, balance credited, and activation code emailed successfully."
+    : "Activation deposit declined."
+);
     await loadAdminActivationDeposits();
 
   } catch (error) {
