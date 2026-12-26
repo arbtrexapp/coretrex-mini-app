@@ -4698,6 +4698,25 @@ onclick="showScreen('maintenanceFeeScreen'); loadMyMaintenanceFee();">
       Review Coretrex deposit and withdrawal requests.
     </p>
 
+<!-- ACTIVATION DEPOSIT REVIEW -->
+<div class="card">
+  <h3>Account Activation Deposits</h3>
+  <p class="muted">
+    Review separate $275 USDT TRC20 activation payments.
+    Verify every TXID on the TRON blockchain before approval.
+  </p>
+
+  <button class="btn secondary" type="button"
+    onclick="loadAdminActivationDeposits()">
+    Refresh Activation Deposits
+  </button>
+
+  <div id="adminActivationDeposits" style="margin-top:14px">
+    <div class="empty">Activation requests will appear here.</div>
+  </div>
+</div>
+
+    
 <!-- CORETREX SHARES ADMIN -->
 <div class="card">
   <h3>Coretrex Company Shares Management</h3>
