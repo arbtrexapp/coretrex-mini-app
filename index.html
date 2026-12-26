@@ -7032,33 +7032,37 @@ $("verifyActivationBtn").onclick = async () => {
 
   
 async function openApp() {
-  
-  try {
-    const activationStatus = await loadCoretrexActivationStatus();
 
-    if (!activationStatus.activated) {
-      showCoretrexActivationScreen(
-        "Your account requires activation before you can continue."
-      );
-      return;
-    }
+  await checkAdmin();
 
+  if (isAdmin) {
     $("activationScreen").classList.add("hidden");
 
-  } catch (error) {
-    showCoretrexActivationScreen(
-      "Unable to verify activation. Please try again."
-    );
-    console.error("Activation check failed:", error);
-    return;
+  } else {
+    try {
+      const activationStatus = await loadCoretrexActivationStatus();
+
+      if (!activationStatus.activated) {
+        showCoretrexActivationScreen(
+          "Your account requires activation before you can continue."
+        );
+        return;
+      }
+
+      $("activationScreen").classList.add("hidden");
+
+    } catch (error) {
+      showCoretrexActivationScreen(
+        "Unable to verify activation. Please try again."
+      );
+      console.error("Activation check failed:", error);
+      return;
+    }
   }
 
+  $("authScreen").classList.add("hidden");
 
-  $("authScreen")
-    .classList.add("hidden");
-
-  $("app")
-    .classList.remove("hidden");
+  $("app").classList.remove("hidden");
 
   
   const linkedWallet = await loadWithdrawalWallet();
