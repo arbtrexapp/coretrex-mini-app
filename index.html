@@ -6721,55 +6721,47 @@ async function forgotPassword() {
   
 
 
+
 async function checkAdmin() {
-  const ADMIN_USER_ID =
-    "d7a8c161-facd-4566-a254-adc6fe733e9a";
-
-  const ADMIN_EMAIL =
-    "kallyhonn@gmail.com";
-
   try {
-    const { data, error } =
+    const { data: userData, error: userError } =
       await supabaseClient.auth.getUser();
 
-    const user = data?.user || currentUser;
+    if (userError) throw userError;
+
+    const user = userData?.user;
 
     if (!user) {
       isAdmin = false;
       $("adminBtn").classList.add("hidden");
-      console.error("No signed-in user:", error);
       return false;
     }
 
     currentUser = user;
 
-    isAdmin =
-      user.id === ADMIN_USER_ID ||
-      user.email?.toLowerCase() === ADMIN_EMAIL;
+    // Verify admin status directly with Supabase.
+    const { data, error } =
+      await supabaseClient.rpc("is_admin");
 
-    const adminButton = $("adminBtn");
+    if (error) throw error;
 
-    adminButton.classList.toggle("hidden", !isAdmin);
-
-    if (isAdmin) {
-      adminButton.style.removeProperty("display");
-      console.log("Admin access recognized:", user.id);
-    }
-
-    return isAdmin;
-
-  } catch (error) {
-    console.error("Admin check failed:", error);
-
-    isAdmin =
-      currentUser?.id === ADMIN_USER_ID ||
-      currentUser?.email?.toLowerCase() === ADMIN_EMAIL;
+    isAdmin = data === true;
 
     $("adminBtn").classList.toggle("hidden", !isAdmin);
 
     return isAdmin;
+
+  } catch (error) {
+    console.error("Admin verification failed:", error);
+
+    // Never grant admin access if verification fails.
+    isAdmin = false;
+    $("adminBtn").classList.add("hidden");
+
+    return false;
   }
 }
+
 
 
 async function loadWithdrawalWallet() {
