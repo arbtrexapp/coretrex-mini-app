@@ -6722,30 +6722,12 @@ async function forgotPassword() {
 
 
 
+
 async function checkAdmin() {
   try {
-    const { data: userData, error: userError } =
-      await supabaseClient.auth.getUser();
+    const status = await loadCoretrexActivationStatus();
 
-    if (userError) throw userError;
-
-    const user = userData?.user;
-
-    if (!user) {
-      isAdmin = false;
-      $("adminBtn").classList.add("hidden");
-      return false;
-    }
-
-    currentUser = user;
-
-    // Verify admin status directly with Supabase.
-    const { data, error } =
-      await supabaseClient.rpc("is_admin");
-
-    if (error) throw error;
-
-    isAdmin = data === true;
+    isAdmin = status.admin === true;
 
     $("adminBtn").classList.toggle("hidden", !isAdmin);
 
@@ -6754,7 +6736,6 @@ async function checkAdmin() {
   } catch (error) {
     console.error("Admin verification failed:", error);
 
-    // Never grant admin access if verification fails.
     isAdmin = false;
     $("adminBtn").classList.add("hidden");
 
