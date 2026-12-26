@@ -11672,6 +11672,54 @@ async function loadPendingDeposits() {
 
 }
 
+  
+async function reviewCoretrexActivation(requestId, decision) {
+  if (!isAdmin) return;
+
+  const approving = decision === "approve";
+
+  if (approving) {
+    const confirmed = confirm(
+      "Have you independently verified that this $275 USDT TRC20 payment reached the company wallet? Only approve verified payments."
+    );
+
+    if (!confirmed) return;
+  }
+
+  const note = prompt(
+    approving
+      ? "Enter blockchain verification details or admin note:"
+      : "Enter the reason for declining this deposit:"
+  );
+
+  if (note === null) return;
+
+  try {
+    const { data, error } = await supabaseClient.rpc(
+      "admin_review_activation_deposit",
+      {
+        p_request_id: requestId,
+        p_decision: decision,
+        p_admin_note: note.trim() || null
+      }
+    );
+
+    if (error) throw error;
+
+    alert(
+      approving
+        ? "Activation deposit approved and credited. The user can now request their email activation code."
+        : "Activation deposit declined."
+    );
+
+    await loadAdminActivationDeposits();
+
+  } catch (error) {
+    console.error("Activation review error:", error);
+    alert(error.message || "Unable to review activation deposit.");
+  }
+}
+
 
 async function reviewDeposit(
   transactionId,
