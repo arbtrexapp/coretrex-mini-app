@@ -10220,6 +10220,7 @@ $("adminMessage")
 
 
 await Promise.allSettled([
+  loadAdminActivationDeposits(),
   loadPendingDeposits(),
   loadPendingWithdrawals(),
   loadApprovedWithdrawals(),
